@@ -1,0 +1,6 @@
+include pyproject.toml
+include LICENSE
+include CONTRIBUTING.md
+include README.md
+recursive-include octavo *.css *.js *.svg
+recursive-exclude * __pycache__

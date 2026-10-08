@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "octavo"
+dynamic = ["version"]
+description = "Build static sites from markdown and notebooks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Rens", email = "rd@answer.ai"}]
+keywords = ['nbdev']
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = [ "aidialog>=0.0.30", "mdhtml[fill]>=0.1.40", "pagefind[bin]" ]
+
+[project.urls]
+Repository = "https://github.com/AnswerDotAI/octavo"
+Documentation = "https://AnswerDotAI.github.io/octavo/"
+
+[project.entry-points.nbdev]
+octavo = "octavo._modidx:d"
+
+[tool.setuptools.dynamic]
+version = {attr = "octavo.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["octavo"]
+
+[tool.setuptools.package-data]
+octavo = ["*.css", "*.js", "icons/*.svg"]
+
+[tool.nbdev]
