@@ -81,6 +81,13 @@ def head_tags(dest:str,     # Output page path relative to the site root
     res.append(f'<link rel="stylesheet" href="{pfc}">')
     res += [f'<link rel="stylesheet" href="{rel(dest, o)}">' for o in listify(css)]
     if favicon: res.append(f'<link rel="icon" href="{rel(dest, favicon)}">')
-    res.append(f'<script type="module" src="{pfj}"></script>')
+    res.append(f'''<script type="module">
+const scriptUrl = new URL("{pfj}", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script>''')
     res.append(f'<script defer src="{rel(dest, f"{ASSETDIR}/octavo.js")}"></script>')
     return res
