@@ -13,7 +13,7 @@ It's like quarto but smaller, faster, and ours.
 
 ## Get started
 
-Install from pypi: `pip install octavo`
+Install from pypi: `pip install aai-octavo`
 
 To build a site create a directory containing Markdown files or notebooks and an `octavo.yml` file. For example:
 

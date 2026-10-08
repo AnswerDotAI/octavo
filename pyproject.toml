@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "octavo"
+name = "aai-octavo"
 dynamic = ["version"]
 description = "Build static sites from markdown and notebooks."
 readme = "README.md"
@@ -34,3 +34,4 @@ include = ["octavo"]
 octavo = ["*.css", "*.js", "icons/*.svg"]
 
 [tool.nbdev]
+lib_path = "octavo"
