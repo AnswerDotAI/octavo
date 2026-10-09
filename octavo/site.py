@@ -2,7 +2,7 @@
 
 A `Site` combines pages, shared settings, and optional generated files. Use `Site.from_dir` to read Markdown, notebooks, and `octavo.yml` from a source directory. Pass keyword arguments to override file settings.
 
-Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories.
+Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories, or from `sidebar_links` when set.
 
 `Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap when `site_url` is configured. Every other visible file in the source directory is copied as an asset; list glob patterns in the `exclude` setting to leave paths out of the site. Links between pages are relative and resolve separately for HTML and Markdown output.
 
@@ -131,6 +131,12 @@ def _nav_item(o):
     if isinstance(o, Section): res['children'] = [_nav_item(p) for p in o.pages.sorted(key=_key)]
     return res
 
+def _titled(o, titles):
+    "Link item `o`, and its children, with a missing `text` taken from the title of the page at its `href`"
+    res = {**o, 'text': o.get('text') or titles.get(o.get('href'), o.get('href'))}
+    if o.get('children'): res['children'] = [_titled(c, titles) for c in o['children']]
+    return res
+
 def _navli(o, page, expanded):
     item = _navlink(o, page) if o.get('href') else escape(o['text'])
     if children := o.get('children'):
@@ -144,9 +150,12 @@ def _navlist(items, page, expanded=False): return ''.join(_navli(o, page, expand
 @patch
 def navigation(self:Site,
                page:Page): # Page whose navigation this is
-    "The derived document tree as native sidebar navigation"
+    "The sidebar as native navigation: `sidebar_links` when set, otherwise the derived document tree"
     if not self.opts(page).sidebar: return ''
-    items = [_nav_item(o) for o in self.sections]
+    if (links := self.settings.get('sidebar_links')) is None: items = [_nav_item(o) for o in self.sections]
+    else:
+        titles = {p.dest: p.title for p in self.pages}
+        items = [_titled(o, titles) for o in links]
     if not items: return ''
     inner = _navlist(items, page, expanded=True)
     return f'<nav aria-label="Site"><ul>{inner}</ul></nav>'
