@@ -37,6 +37,7 @@ def page_nm(rel):
     "Output name of `rel`: its stem without any numeric prefix"
     return re.sub(r'^\d+_', '', Path(rel).stem)
 
+_re_h1 = re.compile(r'\A(?:\s*<!--(?s:.*?)-->)*\s*#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$', re.MULTILINE)
 class Page:
     "A source document, its metadata, and its output destination"
     def __init__(self,
@@ -52,7 +53,11 @@ class Page:
         "Path of the rendered page, relative to the site root"
         return str(Path(self.rel).parent/(self.nm+'.html'))
     @property
-    def title(self): return self.meta.get('title') or self.nm
+    def title(self):
+        "Frontmatter `title`, else the text of a leading level-1 heading, else the output name"
+        if t := self.meta.get('title'): return t
+        m = _re_h1.match(frontmatter(self.text)[1])
+        return m[1] if m else self.nm
     @property
     def order(self): return self.meta.get('order')
     @property
