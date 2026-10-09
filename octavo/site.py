@@ -4,7 +4,7 @@ A `Site` combines pages, shared settings, and optional generated files. Use `Sit
 
 Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories, or from `sidebar_links` when set.
 
-`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap when `site_url` is configured. Every other visible file in the source directory is copied as an asset; list glob patterns in the `exclude` setting to leave paths out of the site. Links between pages are relative and resolve separately for HTML and Markdown output.
+`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap and `robots.txt` when `site_url` is configured. Every other visible file in the source directory is copied as an asset; list glob patterns in the `exclude` setting to leave paths out of the site. Links between pages are relative and resolve separately for HTML and Markdown output.
 
 
 `octavo.site` turns a directory of markdown files and notebooks into a static website, with navigation, search, and a markdown version of each page. It combines the documents read by `octavo.pages` with the rendering in `octavo.core` and the layout and assets in `octavo.theme`.
@@ -292,6 +292,12 @@ def sitemap(self:Site):
     locs = '\n'.join(_loc(base, o.dest) for o in self.pages)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{locs}\n</urlset>\n'
 
+@patch
+def robots(self:Site):
+    "Return `robots.txt` text naming the sitemap, or an empty string when `site_url` is unset"
+    base = self.settings.get('site_url')
+    return f'Sitemap: {base.rstrip("/")}/sitemap.xml\n' if base else ''
+
 # %% ../nbs/03_site.ipynb #a9ede477
 _MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -447,5 +453,6 @@ def build(self:Site,
         (out/a).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(Path(self.root)/a, out/a)
     if (xml := self.sitemap()): (out/'sitemap.xml').mk_write(xml)
+    if (txt := self.robots()) and not (out/'robots.txt').exists(): (out/'robots.txt').mk_write(txt)
     run_sync(_build_search(out))
     return miss
