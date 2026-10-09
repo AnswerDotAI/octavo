@@ -25,6 +25,7 @@ __all__ = ['CFG_FILE', 'page_nm', 'Page', 'hidden', 'ipynb2md', 'scan', 'assets'
 
 # %% ../nbs/01_pages.ipynb #6367cf64
 import re
+from fnmatch import fnmatch
 from fastcore.utils import *
 from fastcore.nbio import read_nb,nb2str
 from aidialog.ipynb import reads_ipynb
@@ -59,9 +60,12 @@ class Page:
     def __repr__(self): return f'{self.rel} -> {self.dest}'
 
 # %% ../nbs/01_pages.ipynb #c98e2887
-def hidden(rel):
-    "Is any part of `rel` a dotfile or underscore-prefixed?"
-    return any(o[0] in '._' for o in Path(rel).parts)
+def hidden(rel,          # Path relative to the source root
+           exclude=None): # Glob patterns of further paths to hide
+    "Is `rel` hidden: a part starts with `.` or `_`, or it or a parent directory matches an `exclude` glob?"
+    p = Path(rel)
+    if any(o[0] in '._' for o in p.parts): return True
+    return any(fnmatch(o.as_posix(), pat) for o in [p, *p.parents[:-1]] for pat in exclude or ())
 
 def ipynb2md(
     path:str,     # Notebook to convert
@@ -81,11 +85,12 @@ def _read_md(path):
 
 def scan(
     root:str,    # Directory of source documents
-    nbproc=None  # Optional callable applied to notebooks before conversion
+    nbproc=None, # Optional callable applied to notebooks before conversion
+    exclude=None # Glob patterns of further paths to skip; see `hidden`
 ):
     "Every Markdown document and notebook under `root`, as `Page`s"
     root = Path(root).expanduser()
-    ps = sorted(o for o in root.rglob('*') if o.suffix in ('.md','.ipynb') and not hidden(o.relative_to(root)))
+    ps = sorted(o for o in root.rglob('*') if o.suffix in ('.md','.ipynb') and not hidden(o.relative_to(root), exclude))
     return L(Page(str(o.relative_to(root)), ipynb2md(o, nbproc) if o.suffix=='.ipynb' else _read_md(o)) for o in ps)
 
 # %% ../nbs/01_pages.ipynb #9dd5e2c8
@@ -93,14 +98,15 @@ CFG_FILE = 'octavo.yml'
 
 def assets(
     root:str,   # Directory of source documents
-    skip=()     # Paths, relative to `root`, that are documents rather than assets
+    skip=(),    # Paths, relative to `root`, that are documents rather than assets
+    exclude=None # Glob patterns of further paths to skip; see `hidden`
 ):
     "List visible files relative to `root`, excluding `skip` and `octavo.yml`"
     root,skip = Path(root).expanduser(), set(skip)|{CFG_FILE}
     res = L()
     for o in sorted(root.rglob('*')):
         rel = str(o.relative_to(root))
-        if o.is_file() and not hidden(o.relative_to(root)) and rel not in skip: res.append(rel)
+        if o.is_file() and not hidden(o.relative_to(root), exclude) and rel not in skip: res.append(rel)
     return res
 
 # %% ../nbs/01_pages.ipynb #5e3a8357

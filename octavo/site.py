@@ -4,7 +4,7 @@ A `Site` combines pages, shared settings, and optional generated files. Use `Sit
 
 Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories.
 
-`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap when `site_url` is configured. Links between pages are relative and resolve separately for HTML and Markdown output.
+`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap when `site_url` is configured. Every other visible file in the source directory is copied as an asset; list glob patterns in the `exclude` setting to leave paths out of the site. Links between pages are relative and resolve separately for HTML and Markdown output.
 
 
 `octavo.site` turns a directory of markdown files and notebooks into a static website, with navigation, search, and a markdown version of each page. It combines the documents read by `octavo.pages` with the rendering in `octavo.core` and the layout and assets in `octavo.theme`.
@@ -164,7 +164,8 @@ def from_dir(cls:Site,
              nbproc=None, # Optional callable applied to notebooks before conversion
              **settings): # Settings overriding those in `octavo.yml`
     "Read a site from `root`, with keyword settings overriding `octavo.yml`"
-    return cls(scan(root, nbproc=nbproc), root=root, **{**read_cfg(root), **settings})
+    settings = {**read_cfg(root), **settings}
+    return cls(scan(root, nbproc=nbproc, exclude=settings.get('exclude')), root=root, **settings)
 
 # %% ../nbs/03_site.ipynb #61b42e4b
 @patch(as_prop=True)
@@ -424,7 +425,7 @@ def build(self:Site,
     for a,d in self.redirects.items(): (out/a).mk_write(redirect_html(a, d))
     for a,text in ASSETS.items(): (out/a).mk_write(text)
     ovl = [o.rel for o in self.pages] + [f.src for f in self.files]
-    cpy = assets(self.root, skip=ovl) if self.root else L()
+    cpy = assets(self.root, skip=ovl, exclude=self.settings.get('exclude')) if self.root else L()
     pgd = {p.dest for p in self.pages} | {str(Path(p.dest).with_suffix('.md')) for p in self.pages}
     seen = dict()
     for f in self.files:
