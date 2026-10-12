@@ -46,7 +46,7 @@ from .pages import *
 from .theme import *
 
 # %% ../nbs/03_site.ipynb #ba5a1746
-DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, js=None, pagetitle=None)
+DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, js=None, pagetitle=None, math='brackets')
 
 # %% ../nbs/03_site.ipynb #9f98b338
 class Site:
@@ -417,8 +417,8 @@ def build(self:Site,
     for pg in self.pages:
         text = pg.text
         if 'listing' in pg.meta: text = text.rstrip() + '\n\n' + self.render_listing(pg)
-        doc,lk = md2doc(text), self.linker(pg)
         o = self.opts(pg)
+        doc,lk = md2doc(text, math=o.math), self.linker(pg)
         custom = o.layout=='custom'
         rend = doc.to_html(link=lk, header=False, **kwargs)
         content = ''

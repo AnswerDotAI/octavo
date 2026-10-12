@@ -90,12 +90,13 @@ def _fold_code(node):
     ending = re.search(r'[\r\n]*$', node['source'])[0]
     return fenced(f"## {summary}\n\n{node['source']}", panel, ch=':') + ending
 
-def md2doc(md:str):
+def md2doc(md:str,          # Markdown, with optional YAML frontmatter
+           math='brackets'): # Inline maths syntax: `brackets` for `\(…\)`, or `dollars` to also read `$…$`
     "Parse Markdown `md` to a `Doc`, retaining its source and preparing code folds for HTML"
     meta,body = frontmatter(md)
     fm = md[:len(md)-len(body)]
     prepared = rewrite(body, {'code_block': _fold_code})
-    frag = md2mdhtml(prepared, implicit_figures=True)
+    frag = md2mdhtml(prepared, implicit_figures=True, math=math)
     return Doc(body, frag, meta, fm, list(frag.warnings))
 
 # %% ../nbs/00_core.ipynb #fe8deba7
