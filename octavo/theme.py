@@ -72,6 +72,7 @@ def page_body(
 def head_tags(dest:str,     # Output page path relative to the site root
               rel,          # `relhref`, or anything that makes one address relative to another
               css=None,     # The site's own stylesheets, after octavo's
+              js=None,      # The site's own module scripts, after octavo's
               favicon=None, # The site's favicon icon path (relative to site root)
               typrose=True):# Link the typography stylesheet?
     "Return stylesheet, script, and favicon tags for a page"
@@ -90,4 +91,5 @@ document.body.prepend(config);
 await import(scriptUrl.href);
 </script>''')
     res.append(f'<script defer src="{rel(dest, f"{ASSETDIR}/octavo.js")}"></script>')
+    res += [f'<script type="module" src="{rel(dest, o)}"></script>' for o in listify(js)]
     return res

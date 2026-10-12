@@ -46,7 +46,7 @@ from .pages import *
 from .theme import *
 
 # %% ../nbs/03_site.ipynb #ba5a1746
-DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, pagetitle=None)
+DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, js=None, pagetitle=None)
 
 # %% ../nbs/03_site.ipynb #9f98b338
 class Site:
@@ -411,7 +411,7 @@ def build(self:Site,
     if self.root and out.resolve()==Path(self.root).resolve(): raise ValueError("Output directory cannot be the source directory")
     shutil.rmtree(out, ignore_errors=True)
     miss = {}
-    foot,css = self.settings.get('footer',''), self.settings.get('css')
+    foot,css,js = self.settings.get('footer',''), self.settings.get('css'), self.settings.get('js')
     fav = self.settings.get('favicon')
     kwargs.setdefault('code_wrap', code_wrap)
     for pg in self.pages:
@@ -430,7 +430,8 @@ def build(self:Site,
         toc = '' if custom else trim_toc(rend.toc, o.toc_depth)
         body = page_body(self.header(pg), self.navigation(pg), content, toc, foot, custom)
         csss = (L(css)+L(o.css)).unique()
-        tags = head_tags(pg.dest, relhref, css=csss, favicon=fav) + list(head)
+        jss = (L(js)+L(o.js)).unique()
+        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + list(head)
         t = o.pagetitle or (f'{pg.title} - {self.settings.title}' if self.settings.get('title') else pg.title)
         (out/pg.dest).mk_write(html_page(body, title=t, head=tags))
         (out/pg.dest).with_suffix('.md').mk_write(doc.to_gfm(link=self.linker(pg, 'md')))
