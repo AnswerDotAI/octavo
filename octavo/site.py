@@ -31,7 +31,7 @@ __all__ = ['DEFAULTS', 'DOC_EXTS', 'Site', 'Section', 'relhref', 'read_cfg', 'Li
 
 # %% ../nbs/03_site.ipynb #3e5dc2d7
 import os, shutil, yaml
-from html import escape
+from html import escape, unescape
 from urllib.parse import quote, urlsplit, urlunsplit
 from fastcore.utils import *
 from fastcore.aio import run_sync
@@ -391,6 +391,35 @@ def render_listing(self:Site, page:Page):
 
     return '\n\n'.join(_card(p) for p in items) + '\n'
 
+# %% ../nbs/03_site.ipynb #2a82b051
+def _plain(md):
+    "The text of Markdown `md`, without its formatting"
+    return unescape(re.sub(r'<[^>]+>', '', str(md2doc(str(md)).frag))).strip()
+
+def _meta(attr, name, content): return f'<meta {attr}="{name}" content="{escape(str(content))}">'
+
+# Each service's settings beyond `title`, `description` and `image`, with the tag each one writes. Twitter's image size names follow Quarto.
+_SOCIAL = {'open_graph': ('property', 'og', dict(image_alt='image:alt', image_width='image:width', image_height='image:height', locale='locale')),
+           'twitter_card': ('name', 'twitter', dict(image_alt='image:alt', image_width='image-width', image_height='image-height',
+                                                   creator='creator', site='site'))}
+
+@patch
+def meta_tags(self:Site,
+              page:Page,  # Page whose `<head>` the tags go in
+              title:str): # The page's browser title
+    "Description, Open Graph and Twitter card `<meta>` tags for `page`"
+    s,desc = self.settings,page.meta.get('description')
+    res = [_meta('name', 'description', _plain(desc))] if desc else []
+    for key,(attr,pre,extra) in _SOCIAL.items():
+        if not (cfg := s.get(key)): continue
+        cfg = cfg if isinstance(cfg, dict) else {}
+        vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg.get('image'))
+        vals |= {tag:cfg.get(k) for k,tag in extra.items()}
+        if pre=='og': vals['site_name'] = cfg.get('site_name', s.get('title'))
+        else: vals['card'] = cfg.get('card_style') or ('summary_large_image' if vals['image'] else 'summary')
+        res += [_meta(attr, f'{pre}:{k}', _plain(v) if k=='description' else v) for k,v in vals.items() if v]
+    return res
+
 # %% ../nbs/03_site.ipynb #1f0cc5ff
 async def _build_search(out):
     cfg = IndexConfig(root_selector='main', output_path=str(out/'pagefind'))
@@ -431,8 +460,8 @@ def build(self:Site,
         body = page_body(self.header(pg), self.navigation(pg), content, toc, foot, custom)
         csss = (L(css)+L(o.css)).unique()
         jss = (L(js)+L(o.js)).unique()
-        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + list(head)
         t = o.pagetitle or (f'{pg.title} - {self.settings.title}' if self.settings.get('title') else pg.title)
+        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + list(head)
         (out/pg.dest).mk_write(html_page(body, title=t, head=tags))
         (out/pg.dest).with_suffix('.md').mk_write(doc.to_gfm(link=self.linker(pg, 'md')))
         if (feed_cfg := pg.meta.get('listing')) and feed_cfg.get('feed') and (xml := self.rss_feed(pg)):
