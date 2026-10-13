@@ -32,7 +32,7 @@ from aidialog.dialog import msg2md as _msg2md, render_md, scode, snote
 from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2dom, rewrite
 
 # %% ../nbs/00_core.ipynb #d8fb9b68
-def _code_info(m):
+def _code_info(m, lang):
     attrs = []
     for k,v in m.directives.items():
         if not re.fullmatch(r'code-[\w-]+', k): continue
@@ -40,9 +40,10 @@ def _code_info(m):
         # HTML escaping leaves backslashes and line breaks intact; Markdown fence attributes need them encoded too.
         v = html_escape(v).replace('\\', '&#92;').replace('\n', '&#10;').replace('\r', '&#13;')
         attrs.append(f'data-{k}="{v}"')
-    return 'python' + (' {' + ' '.join(attrs) + '}' if attrs else '')
+    return lang + (' {' + ' '.join(attrs) + '}' if attrs else '')
 
-def msg2md(m):
+def msg2md(m,              # The message to render
+           lang='python'): # Language for the code fence
     "Render a message as document Markdown, applying publishing directives"
     if m.msg_type not in (scode, snote): return _msg2md(m)
     if m.msg_type==scode and m.directive('include')=='false': return None
@@ -54,7 +55,7 @@ def msg2md(m):
     if m.msg_type==snote: return c.source
 
     # Read publishing options from the original message, not the cleaned source.
-    parts = [] if m.directive('echo')=='false' or not c.source.strip() else [fenced(c.source, _code_info(m))]
+    parts = [] if m.directive('echo')=='false' or not c.source.strip() else [fenced(c.source, _code_info(m, lang))]
     if m.directive('output')!='false':
         rf,wrap = (render_text, noop) if m.directive('output')=='asis' else (render_md, partial(fenced, info=' output', ch=':'))
         if outs:=rf(m.output or []): parts.append(wrap(outs))
@@ -62,8 +63,9 @@ def msg2md(m):
 
 # %% ../nbs/00_core.ipynb #84dd253d
 def dlg2md(d):
-    "Render a dialog as document Markdown"
-    return '\n\n'.join(filter(None, (msg2md(m) for m in d))) + '\n'
+    "Render a dialog as document Markdown, fencing code in the notebook's language"
+    lang = nested_idx(d.meta, 'kernelspec', 'language') or nested_idx(d.meta, 'language_info', 'name') or 'python'
+    return '\n\n'.join(filter(None, (msg2md(m, lang) for m in d))) + '\n'
 
 # %% ../nbs/00_core.ipynb #da4d26dd
 class Doc:
@@ -88,12 +90,13 @@ def _fold_code(node):
     ending = re.search(r'[\r\n]*$', node['source'])[0]
     return fenced(f"## {summary}\n\n{node['source']}", panel, ch=':') + ending
 
-def md2doc(md:str):
+def md2doc(md:str,          # Markdown, with optional YAML frontmatter
+           math='brackets'): # Inline maths syntax: `brackets` for `\(…\)`, or `dollars` to also read `$…$`
     "Parse Markdown `md` to a `Doc`, retaining its source and preparing code folds for HTML"
     meta,body = frontmatter(md)
     fm = md[:len(md)-len(body)]
     prepared = rewrite(body, {'code_block': _fold_code})
-    frag = md2mdhtml(prepared, implicit_figures=True)
+    frag = md2mdhtml(prepared, implicit_figures=True, math=math)
     return Doc(body, frag, meta, fm, list(frag.warnings))
 
 # %% ../nbs/00_core.ipynb #fe8deba7

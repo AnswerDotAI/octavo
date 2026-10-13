@@ -2,9 +2,9 @@
 
 A `Site` combines pages, shared settings, and optional generated files. Use `Site.from_dir` to read Markdown, notebooks, and `octavo.yml` from a source directory. Pass keyword arguments to override file settings.
 
-Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories.
+Page settings inherit from the site and ancestor directory indexes. A page’s own frontmatter takes precedence. Header navigation comes from `nav_links`; sidebar navigation comes from source directories, or from `sidebar_links` when set.
 
-`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap when `site_url` is configured. Links between pages are relative and resolve separately for HTML and Markdown output.
+`Site.build` writes HTML and Markdown pages, assets, redirects, and a Pagefind search index. It also writes a sitemap and `robots.txt` when `site_url` is configured. Every other visible file in the source directory is copied as an asset; list glob patterns in the `exclude` setting to leave paths out of the site. Links between pages are relative and resolve separately for HTML and Markdown output.
 
 
 `octavo.site` turns a directory of markdown files and notebooks into a static website, with navigation, search, and a markdown version of each page. It combines the documents read by `octavo.pages` with the rendering in `octavo.core` and the layout and assets in `octavo.theme`.
@@ -31,7 +31,7 @@ __all__ = ['DEFAULTS', 'DOC_EXTS', 'Site', 'Section', 'relhref', 'read_cfg', 'Li
 
 # %% ../nbs/03_site.ipynb #3e5dc2d7
 import os, shutil, yaml
-from html import escape
+from html import escape, unescape
 from urllib.parse import quote, urlsplit, urlunsplit
 from fastcore.utils import *
 from fastcore.aio import run_sync
@@ -46,7 +46,7 @@ from .pages import *
 from .theme import *
 
 # %% ../nbs/03_site.ipynb #ba5a1746
-DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, pagetitle=None)
+DEFAULTS = dict(toc_depth=None, sidebar=True, layout=None, css=None, js=None, pagetitle=None, math='brackets')
 
 # %% ../nbs/03_site.ipynb #9f98b338
 class Site:
@@ -131,6 +131,12 @@ def _nav_item(o):
     if isinstance(o, Section): res['children'] = [_nav_item(p) for p in o.pages.sorted(key=_key)]
     return res
 
+def _titled(o, titles):
+    "Link item `o`, and its children, with a missing `text` taken from the title of the page at its `href`"
+    res = {**o, 'text': o.get('text') or titles.get(o.get('href'), o.get('href'))}
+    if o.get('children'): res['children'] = [_titled(c, titles) for c in o['children']]
+    return res
+
 def _navli(o, page, expanded):
     item = _navlink(o, page) if o.get('href') else escape(o['text'])
     if children := o.get('children'):
@@ -144,9 +150,12 @@ def _navlist(items, page, expanded=False): return ''.join(_navli(o, page, expand
 @patch
 def navigation(self:Site,
                page:Page): # Page whose navigation this is
-    "The derived document tree as native sidebar navigation"
+    "The sidebar as native navigation: `sidebar_links` when set, otherwise the derived document tree"
     if not self.opts(page).sidebar: return ''
-    items = [_nav_item(o) for o in self.sections]
+    if (links := self.settings.get('sidebar_links')) is None: items = [_nav_item(o) for o in self.sections]
+    else:
+        titles = {p.dest: p.title for p in self.pages}
+        items = [_titled(o, titles) for o in links]
     if not items: return ''
     inner = _navlist(items, page, expanded=True)
     return f'<nav aria-label="Site"><ul>{inner}</ul></nav>'
@@ -164,7 +173,8 @@ def from_dir(cls:Site,
              nbproc=None, # Optional callable applied to notebooks before conversion
              **settings): # Settings overriding those in `octavo.yml`
     "Read a site from `root`, with keyword settings overriding `octavo.yml`"
-    return cls(scan(root, nbproc=nbproc), root=root, **{**read_cfg(root), **settings})
+    settings = {**read_cfg(root), **settings}
+    return cls(scan(root, nbproc=nbproc, exclude=settings.get('exclude')), root=root, **settings)
 
 # %% ../nbs/03_site.ipynb #61b42e4b
 @patch(as_prop=True)
@@ -282,6 +292,12 @@ def sitemap(self:Site):
     locs = '\n'.join(_loc(base, o.dest) for o in self.pages)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{locs}\n</urlset>\n'
 
+@patch
+def robots(self:Site):
+    "Return `robots.txt` text naming the sitemap, or an empty string when `site_url` is unset"
+    base = self.settings.get('site_url')
+    return f'Sitemap: {base.rstrip("/")}/sitemap.xml\n' if base else ''
+
 # %% ../nbs/03_site.ipynb #a9ede477
 _MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -375,6 +391,35 @@ def render_listing(self:Site, page:Page):
 
     return '\n\n'.join(_card(p) for p in items) + '\n'
 
+# %% ../nbs/03_site.ipynb #2a82b051
+def _plain(md):
+    "The text of Markdown `md`, without its formatting"
+    return unescape(re.sub(r'<[^>]+>', '', str(md2doc(str(md)).frag))).strip()
+
+def _meta(attr, name, content): return f'<meta {attr}="{name}" content="{escape(str(content))}">'
+
+# Each service's settings beyond `title`, `description` and `image`, with the tag each one writes. Twitter's image size names follow Quarto.
+_SOCIAL = {'open_graph': ('property', 'og', dict(image_alt='image:alt', image_width='image:width', image_height='image:height', locale='locale')),
+           'twitter_card': ('name', 'twitter', dict(image_alt='image:alt', image_width='image-width', image_height='image-height',
+                                                   creator='creator', site='site'))}
+
+@patch
+def meta_tags(self:Site,
+              page:Page,  # Page whose `<head>` the tags go in
+              title:str): # The page's browser title
+    "Description, Open Graph and Twitter card `<meta>` tags for `page`"
+    s,desc = self.settings,page.meta.get('description')
+    res = [_meta('name', 'description', _plain(desc))] if desc else []
+    for key,(attr,pre,extra) in _SOCIAL.items():
+        if not (cfg := s.get(key)): continue
+        cfg = cfg if isinstance(cfg, dict) else {}
+        vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg.get('image'))
+        vals |= {tag:cfg.get(k) for k,tag in extra.items()}
+        if pre=='og': vals['site_name'] = cfg.get('site_name', s.get('title'))
+        else: vals['card'] = cfg.get('card_style') or ('summary_large_image' if vals['image'] else 'summary')
+        res += [_meta(attr, f'{pre}:{k}', _plain(v) if k=='description' else v) for k,v in vals.items() if v]
+    return res
+
 # %% ../nbs/03_site.ipynb #1f0cc5ff
 async def _build_search(out):
     cfg = IndexConfig(root_selector='main', output_path=str(out/'pagefind'))
@@ -395,14 +440,14 @@ def build(self:Site,
     if self.root and out.resolve()==Path(self.root).resolve(): raise ValueError("Output directory cannot be the source directory")
     shutil.rmtree(out, ignore_errors=True)
     miss = {}
-    foot,css = self.settings.get('footer',''), self.settings.get('css')
+    foot,css,js = self.settings.get('footer',''), self.settings.get('css'), self.settings.get('js')
     fav = self.settings.get('favicon')
     kwargs.setdefault('code_wrap', code_wrap)
     for pg in self.pages:
         text = pg.text
         if 'listing' in pg.meta: text = text.rstrip() + '\n\n' + self.render_listing(pg)
-        doc,lk = md2doc(text), self.linker(pg)
         o = self.opts(pg)
+        doc,lk = md2doc(text, math=o.math), self.linker(pg)
         custom = o.layout=='custom'
         rend = doc.to_html(link=lk, header=False, **kwargs)
         content = ''
@@ -414,8 +459,9 @@ def build(self:Site,
         toc = '' if custom else trim_toc(rend.toc, o.toc_depth)
         body = page_body(self.header(pg), self.navigation(pg), content, toc, foot, custom)
         csss = (L(css)+L(o.css)).unique()
-        tags = head_tags(pg.dest, relhref, css=csss, favicon=fav) + list(head)
+        jss = (L(js)+L(o.js)).unique()
         t = o.pagetitle or (f'{pg.title} - {self.settings.title}' if self.settings.get('title') else pg.title)
+        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + list(head)
         (out/pg.dest).mk_write(html_page(body, title=t, head=tags))
         (out/pg.dest).with_suffix('.md').mk_write(doc.to_gfm(link=self.linker(pg, 'md')))
         if (feed_cfg := pg.meta.get('listing')) and feed_cfg.get('feed') and (xml := self.rss_feed(pg)):
@@ -423,8 +469,8 @@ def build(self:Site,
         if lk.missing: miss[pg.dest] = lk.missing
     for a,d in self.redirects.items(): (out/a).mk_write(redirect_html(a, d))
     for a,text in ASSETS.items(): (out/a).mk_write(text)
-    ovl = [o.rel for o in self.pages] + [f.src for f in self.files]
-    cpy = assets(self.root, skip=ovl) if self.root else L()
+    ovl = {o.rel for o in self.pages} | {f.src for f in self.files}
+    cpy = source_files(self.root, self.settings.get('exclude')).filter(lambda o: o not in ovl) if self.root else L()
     pgd = {p.dest for p in self.pages} | {str(Path(p.dest).with_suffix('.md')) for p in self.pages}
     seen = dict()
     for f in self.files:
@@ -437,5 +483,6 @@ def build(self:Site,
         (out/a).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(Path(self.root)/a, out/a)
     if (xml := self.sitemap()): (out/'sitemap.xml').mk_write(xml)
+    if (txt := self.robots()) and not (out/'robots.txt').exists(): (out/'robots.txt').mk_write(txt)
     run_sync(_build_search(out))
     return miss
