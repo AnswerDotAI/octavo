@@ -469,8 +469,8 @@ def build(self:Site,
         if lk.missing: miss[pg.dest] = lk.missing
     for a,d in self.redirects.items(): (out/a).mk_write(redirect_html(a, d))
     for a,text in ASSETS.items(): (out/a).mk_write(text)
-    ovl = [o.rel for o in self.pages] + [f.src for f in self.files]
-    cpy = assets(self.root, skip=ovl, exclude=self.settings.get('exclude')) if self.root else L()
+    ovl = {o.rel for o in self.pages} | {f.src for f in self.files}
+    cpy = source_files(self.root, self.settings.get('exclude')).filter(lambda o: o not in ovl) if self.root else L()
     pgd = {p.dest for p in self.pages} | {str(Path(p.dest).with_suffix('.md')) for p in self.pages}
     seen = dict()
     for f in self.files:
