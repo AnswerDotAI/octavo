@@ -325,9 +325,10 @@ def _rss_item(base:str, p:Page):
     url = f'{base.rstrip("/")}/{p.dest}'
     return ft('item', ft('title', p.title), ft('link', url), ft('guid', url), dt, desc, by)
 
-def _img_href(img:str, p:Page):
+def _img_href(img:str, rel:str):
+    "Image path `img` from the source document at `rel`, made relative to the site root unless it is a URL or already rooted"
     if not img or '://' in img or img.startswith('/'): return img
-    return '/' + str(Path(p.rel).parent / img)
+    return '/' + str(Path(rel).parent / img)
 
 @patch
 def listing_pages(self:Site, page:Page, sort:str=None):
@@ -385,7 +386,7 @@ def render_listing(self:Site, page:Page):
         if desc := p.meta.get('description'): parts.append(f'{desc}\n{{: .listing-description}}')
         if tags:
             parts.append(' '.join(f'[{t}](<#tag={quote(t, safe="")}>){{.listing-topic}}' for t in tags) + '\n{: .listing-topics}')
-        if img := p.meta.get('image'): parts.append(f'![](<{_img_href(img, p)}>)')
+        if img := p.meta.get('image'): parts.append(f'![](<{_img_href(img, p.rel)}>)')
         body = '\n\n'.join(parts)
         return f'::: {{.listing-card data-tags="{tag_data}"}}\n{body}\n:::'
 
@@ -403,17 +404,27 @@ _SOCIAL = {'open_graph': ('property', 'og', dict(image_alt='image:alt', image_wi
            'twitter_card': ('name', 'twitter', dict(image_alt='image:alt', image_width='image-width', image_height='image-height',
                                                    creator='creator', site='site'))}
 
+def _img_url(img, base, rel='index.md'):
+    "Absolute URL of image `img`, a path from the source document at `rel`, on the site at `base`; None if neither gives a URL"
+    if not img or '://' in str(img): return img
+    if base: return base.rstrip('/') + _img_href(str(img), rel)
+
 @patch
 def meta_tags(self:Site,
               page:Page,  # Page whose `<head>` the tags go in
               title:str): # The page's browser title
     "Description, Open Graph and Twitter card `<meta>` tags for `page`"
     s,desc = self.settings,page.meta.get('description')
+    base = s.get('site_url')
+    pimg = _img_url(page.meta.get('image'), base, page.rel)
     res = [_meta('name', 'description', _plain(desc))] if desc else []
     for key,(attr,pre,extra) in _SOCIAL.items():
         if not (cfg := s.get(key)): continue
-        cfg = cfg if isinstance(cfg, dict) else {}
-        vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg.get('image'))
+        cfg = dict(cfg) if isinstance(cfg, dict) else {}
+        # A page's image replaces the site's image settings, whose alt text and size describe the site's image
+        if pimg: cfg = {k:v for k,v in cfg.items() if not k.startswith('image')} | dict(image=pimg, image_alt=page.meta.get('image_alt'))
+        else: cfg['image'] = _img_url(cfg.get('image'), base)
+        vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg['image'])
         vals |= {tag:cfg.get(k) for k,tag in extra.items()}
         if pre=='og': vals['site_name'] = cfg.get('site_name', s.get('title'))
         else: vals['card'] = cfg.get('card_style') or ('summary_large_image' if vals['image'] else 'summary')
