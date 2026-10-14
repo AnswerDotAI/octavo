@@ -26,25 +26,25 @@ const setNavigation = () => panels.forEach(panel => {
 compact.addEventListener('change', setNavigation);
 setNavigation();
 
-const filterTags = () => {
-    const raw = (location.hash || '').match(/^#tag=(.*)$/);
-    const tag = raw ? decodeURIComponent(raw[1]).trim().toLowerCase() : '';
+const filterCategories = () => {
+    const raw = (location.hash || '').match(/^#category=(.*)$/);
+    const cat = raw ? decodeURIComponent(raw[1]).trim().toLowerCase() : '';
     const cards = document.querySelectorAll('.listing-card');
     if (!cards.length) return;
     cards.forEach(c => {
-        const dtags = (c.dataset.tags || '').toLowerCase();
-        const match = !tag || dtags.includes('|' + tag + '|');
+        const cats = (c.dataset.categories || '').toLowerCase();
+        const match = !cat || cats.includes('|' + cat + '|');
         c.style.display = match ? '' : 'none';
     });
-    document.querySelectorAll('.tags-nav a').forEach(a => {
+    document.querySelectorAll('.categories-nav a').forEach(a => {
         const href = a.getAttribute('href') || '';
-        const target = decodeURIComponent(href.replace(/^#tag=/, '')).trim().toLowerCase();
-        if (tag === target || (!tag && target === '')) a.setAttribute('aria-current', 'true');
+        const target = decodeURIComponent(href.replace(/^#category=/, '')).trim().toLowerCase();
+        if (cat === target || (!cat && target === '')) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
     });
 };
-window.addEventListener('hashchange', filterTags);
-filterTags();
+window.addEventListener('hashchange', filterCategories);
+filterCategories();
 
 document.querySelectorAll('.panel-tabset').forEach(set => {
     const first = set.querySelector(':scope > :is(h1,h2,h3,h4,h5,h6)');

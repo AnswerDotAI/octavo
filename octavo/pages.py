@@ -29,7 +29,7 @@ from fnmatch import fnmatch
 from fastcore.utils import *
 from fastcore.nbio import read_nb,nb2str
 from aidialog.ipynb import reads_ipynb
-from .core import dlg2md
+from .core import dlg2md, snake_keys
 from mdhtml.fill import instantiate
 
 # %% ../nbs/01_pages.ipynb #e1d3e136
@@ -43,9 +43,9 @@ class Page:
     def __init__(self,
                  rel:str,        # Path of the document relative to the source root
                  text:str,       # Its Markdown, frontmatter included
-                 meta:dict=None, # Frontmatter; read from `text` when not given
+                 meta:dict=None, # Frontmatter; read from `text`, through `snake_keys`, when not given
                  nm:str=None):   # Output name without extension; derived from `rel` when not given
-        if meta is None: meta = frontmatter(text)[0]
+        if meta is None: meta = snake_keys(frontmatter(text)[0])
         if nm is None: nm = page_nm(rel)
         store_attr()
     @property

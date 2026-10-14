@@ -86,9 +86,9 @@ main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
 
 /* Page actions, listing filters, and footer */
 .page-markdown { display: block; width: fit-content; margin: 0 0 1rem; font-size: 0.85rem; text-align: left; }
-.tags-nav ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
-.tags-nav a { display: block; padding: 0.25rem 0.5rem; border-radius: var(--oct-radius); text-decoration: none; }
-.tags-nav a[aria-current] { background: var(--oct-bg-subtle); font-weight: 600; }
+.categories-nav ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
+.categories-nav a { display: block; padding: 0.25rem 0.5rem; border-radius: var(--oct-radius); text-decoration: none; }
+.categories-nav a[aria-current] { background: var(--oct-bg-subtle); font-weight: 600; }
 footer.site { border-top: 1px solid var(--oct-border); padding: 1rem 1.5rem; opacity: 0.7; font-size: 0.9em; }
 
 /* Title block */
@@ -153,13 +153,13 @@ details.code-fold > .vm-code, details.code-fold > pre { margin: 0; }
 .listing-card h2 a:hover { color: var(--oct-primary); }
 .listing-card .listing-meta { grid-row: 2; font-size: 0.85em; opacity: 0.7; }
 .listing-card .listing-description { grid-row: 3; opacity: 0.8; font-size: 0.95rem; line-height: 1.5; }
-.listing-card .listing-topics { grid-row: 4; display: flex; gap: 0.35rem; flex-wrap: wrap; align-content: end; padding-top: 0.25rem; }
-.listing-card .listing-topic {
+.listing-card .listing-categories { grid-row: 4; display: flex; gap: 0.35rem; flex-wrap: wrap; align-content: end; padding-top: 0.25rem; }
+.listing-card .listing-category {
     font-size: 0.75em; padding: 0.15em 0.55em; border-radius: var(--oct-radius);
     background: var(--oct-bg-subtle); border: 1px solid var(--oct-border);
     color: inherit; text-decoration: none; opacity: 0.85;
 }
-.listing-card .listing-topic:hover { opacity: 1; border-color: var(--oct-primary); color: var(--oct-primary); }
+.listing-card .listing-category:hover { opacity: 1; border-color: var(--oct-primary); color: var(--oct-primary); }
 .listing-card > figure { grid-column: 2; grid-row: 1 / 5; width: var(--oct-card-img-width); height: 100%; min-height: 7rem; overflow: hidden; }
 .listing-card > figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
