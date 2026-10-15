@@ -5,6 +5,7 @@
 ## Modules
 
 - [octavo.core](https://AnswerDotAI.github.io/octavo/core.html.md): Convert notebook content and Markdown to HTML and GitHub-flavored Markdown
+- [octavo.migrate](https://AnswerDotAI.github.io/octavo/migrate.html.md): Convert Quarto sources and settings for Octavo
 - [octavo.pages](https://AnswerDotAI.github.io/octavo/pages.html.md): Read source documents, metadata, and output destinations
 - [octavo.site](https://AnswerDotAI.github.io/octavo/site.html.md): Configure and build a documentation website
 - [octavo.theme](https://AnswerDotAI.github.io/octavo/theme.html.md): Default styles, icons, and page layout
