@@ -2,7 +2,7 @@
 
 Run `octavo-build [path]` to build a site, `octavo-preview [path]` to rebuild and serve it locally, or `octavo-migrate-quarto [path]` to convert a Quarto project. The path defaults to the current directory. Each command has `--help`.
 
-Build and preview read `octavo.yml`. Set `output` there or pass `--output`; relative output paths are based on the source directory. Builds replace the output directory and can execute Markdown `{python}` blocks. Read the [migration guide](04_migrate.ipynb) before converting Quarto sources.
+Build and preview read `octavo.yml`. Set `output` there or pass `--output`. YAML output is relative to the directory containing `octavo.yml`. An explicit `--output` is relative to the working directory and overrides the YAML setting. Builds replace the output directory and can execute Markdown `{python}` blocks. Read the [migration guide](04_migrate.ipynb) before converting Quarto sources.
 
 Preview opens a browser at `http://localhost:8000`. Use `--port`, `--host`, or `--no-browser` to change this. Refresh the browser after rebuilds. Press Ctrl-C to stop. Restart preview after changing the output directory. The server is for local development, not public hosting.
 
@@ -18,16 +18,16 @@ import shutil, subprocess, threading, webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from fastcore.utils import *
 from fastcore.script import call_parse
-from .site import Site, read_cfg, resolve_output
 from contextlib import contextmanager, suppress
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
+from .site import *
 
 # %% ../nbs/05_cli.ipynb #acdf90b6
 @call_parse(pos=['path'])
 def build_site(
     path:str='.', # Source directory
-    output:str=None # Output directory, relative to source; defaults to octavo.yml
+    output:str=None # Output directory, relative to cwd; defaults to octavo.yml
 ):
     "Build a source directory and report unresolved links"
     root = Path(path).expanduser().resolve()
@@ -104,7 +104,7 @@ def serve_preview(
 @call_parse(pos=['path'])
 def preview_site(
     path:str='.', # Source directory
-    output:str=None, # Output directory, relative to source; defaults to octavo.yml
+    output:str=None, # Output directory, relative to cwd; defaults to octavo.yml
     port:int=8000, # HTTP port; 0 chooses an available port
     host:str='localhost', # Bind address
     no_browser:bool=False # Do not open a browser

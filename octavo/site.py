@@ -13,14 +13,14 @@ Use Site.from_dir to read markdown files, notebooks, and settings from octavo.ym
 
 ```python
 site = Site.from_dir('docs', title='My project')
-missing = site.build(out='_site')  # writes to docs/_site
+missing = site.build(out='_site')  # writes to _site in the working directory
 ```
 
 Keyword settings passed to `from_dir` override `octavo.yml`. If you already have `Page` objects, use `Site(pages, **settings)` instead.
 
 The sidebar follows the source directories. Content links can refer to source files, such as `api/01_config.ipynb`; the build converts them to the corresponding HTML or markdown destinations. `build` returns a dictionary of pages with unresolved document links rather than failing on those links.
 
-Relative output paths are resolved from the source directory. **Each build deletes the existing output directory before writing**, so use a directory containing only generated files. The result can be deployed to static hosting; this module does not serve or watch the site.
+YAML output is relative to `octavo.yml`; explicit Python output paths are relative to the working directory. **Each build deletes the existing output directory before writing**, so use a directory containing only generated files. The result can be deployed to static hosting; this module does not serve or watch the site.
 
 Docs: https://AnswerDotAI.github.io/octavo/site.html.md"""
 
@@ -54,10 +54,12 @@ class Site:
     "A collection of pages, generated files, and site settings"
     def __init__(self,
                  pages:list,     # The site's `Page`s
-                 root:str=None,  # Source directory for copying assets and resolving relative output paths
+                 root:str=None,  # Source directory for copying assets
                  files:list[GeneratedFile]=None,  # to write verbatim to the output
                  **settings):    # Site-wide settings
         if files is None: files = L()
+        root = Path(root).expanduser().resolve() if root is not None else None
+        if output := settings.get('output'): settings['output'] = Path(output).expanduser().resolve()
         self.pages,self.root,self.files,self.settings = L(pages), root, L(files), AttrDict(settings)
     def __repr__(self): return f'Site({len(self.pages)} pages)' 
 
@@ -163,12 +165,13 @@ def navigation(self:Site,
 
 # %% ../nbs/03_site.ipynb #778f6912
 def read_cfg(root:str):
-    "Settings from `octavo.yml`, through `snake_keys`; empty when the file is absent or empty"
+    "Read `octavo.yml` with snake-case keys and an absolute output path; absent or empty files give {}"
     p = Path(root).expanduser()/CFG_FILE
     if not p.exists(): return {}
     res = yaml.safe_load(p.read_text())
     if res is None: return {}
     if not isinstance(res, dict): raise ValueError(f'{p} must contain a YAML mapping')
+    if output := res.get('output'): res['output'] = (p.parent/Path(output).expanduser()).resolve()
     return snake_keys(res)
 
 @patch(cls_method=True)
@@ -460,12 +463,10 @@ def unknown_keys(settings:dict, # Settings with underscore keys, as `snake_keys`
 def resolve_output(root, output):
     "Resolve an output directory, rejecting the source directory and its ancestors"
     if not output: raise ValueError('Set output in octavo.yml or pass an output directory')
-    out = Path(output).expanduser()
+    out = Path(output).expanduser().resolve()
     if root:
         root = Path(root).expanduser().resolve()
         if not root.is_dir(): raise NotADirectoryError(root)
-        out = root/out
-    out = out.resolve()
     if root and root.is_relative_to(out): raise ValueError('Output must not contain sources')
     return out
 
@@ -478,7 +479,7 @@ async def _build_search(out):
 @patch
 @delegates(Doc.to_html, but=['link', 'header'])
 def build(self:Site,
-          out:str=None, # Directory to write the site into; defaults to `output` in `octavo.yml`
+          out:str=None, # Output directory relative to cwd; defaults to the site's output setting
           head=(),      # Extra chunks inserted verbatim into every page's `head`
           **kwargs):    # Passed to `Doc.to_html`
     "Write every page as HTML and GFM, with the redirects, generated files, assets, and sitemap"
