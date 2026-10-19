@@ -42,12 +42,14 @@ Docs: https://AnswerDotAI.github.io/octavo/migrate.html.md"""
 
 # %% auto #0
 __all__ = ['repl_qmd_links', 'repl_html_md_links', 'repl_content_visible', 'repl_frontmatter_keys', 'python_blocks',
-           'repl_disabled_python', 'report_quarto_controls', 'report_migration_risks', 'source_frontmatter',
-           'report_page_keys', 'migrate_nb_cells', 'migrate_md_file', 'quarto_sidebar', 'read_quarto_config',
-           'quarto_config', 'migrate_quarto', 'quarto_project_config', 'octavo_migrate_quarto']
+           'python_execution', 'repl_disabled_python', 'report_quarto_controls', 'report_migration_risks',
+           'source_frontmatter', 'report_page_keys', 'migrate_nb_cells', 'migrate_md_file', 'quarto_sidebar',
+           'read_quarto_config', 'quarto_config', 'migrate_quarto_source', 'migrate_quarto', 'quarto_project_config',
+           'octavo_migrate_quarto']
 
 # %% ../nbs/04_migrate.ipynb #bc4249a3
 import yaml
+from itertools import takewhile
 from fastcore.utils import *
 from fastcore.script import call_parse
 from fastcore.nbio import read_nb, write_nb
@@ -112,22 +114,23 @@ def python_blocks(txt):
     "Executable Python fences with source line locations; never execute them"
     return [b for b in blocks(txt, nested=True) if b['type']=='code_block' and b.get('info')=='{python}']
 
-def repl_disabled_python(txt, metadata=None):
-    "Make explicitly disabled Python fences display-only, preserving their bodies"
+def python_execution(txt, metadata=None):
+    "Map original 1-based Python fence lines to whether they remain executable"
     if metadata is None: metadata = frontmatter(txt)[0]
     execute = metadata.get('execute', {})
     default = execute.get('eval') if isinstance(execute, dict) else execute
-    lines = txt.splitlines(keepends=True)
+    res = {}
     for b in python_blocks(txt):
-        opts = []
-        for line in b['text'].splitlines():
-            if not line.startswith('#|'): break
-            opts.append(line[2:])
-        opts = yaml.safe_load('\n'.join(opts)) or {}
-        if not isinstance(opts, dict): continue
-        if opts.get('eval', default) is False:
-            i = b['fence_start']
-            lines[i] = lines[i].replace('{python}', 'python', 1)
+        opts = '\n'.join(o[2:] for o in takewhile(lambda o: o.startswith('#|'), b['text'].splitlines()))
+        opts = yaml.safe_load(opts) or {}
+        res[b['fence_start']+1] = not (isinstance(opts, dict) and opts.get('eval', default) is False)
+    return res
+
+def repl_disabled_python(txt, execution):
+    "Make disabled fences display-only using the execution map"
+    lines = txt.splitlines(keepends=True)
+    for line,enabled in execution.items():
+        if not enabled: lines[line-1] = lines[line-1].replace('{python}', 'python', 1)
     return ''.join(lines)
 
 # %% ../nbs/04_migrate.ipynb #da5276bc
@@ -143,20 +146,12 @@ def report_quarto_controls(p, metadata):
 
 # %% ../nbs/04_migrate.ipynb #3437dfdc
 def report_migration_risks(root, srcs):
-    "Report unconverted configuration and executable Markdown before source changes"
+    "Report project and ancestor configuration without reading page contents"
     configs = set(root.glob('_quarto*.yml'))
     for src in srcs:
         for folder in (src.parent, *src.parent.parents):
             if not folder.is_relative_to(root): break
             if (p := folder/'_metadata.yml').is_file(): configs.add(p)
-        if src.suffix=='.txt': continue
-        meta = source_frontmatter(src)
-        report_quarto_controls(src, meta)
-        texts = [c.source for c in read_nb(src).cells if c.cell_type=='markdown'] if src.suffix=='.ipynb' else [src.read_text()]
-        for i,txt in enumerate(texts):
-            for b in python_blocks(repl_disabled_python(txt, meta)):
-                loc = f' (Markdown cell {i+1})' if src.suffix=='.ipynb' else ''
-                print(f"{src}:{b['fence_start']+1}{loc}: REVIEW execution: Python block remains executable; approve before building.")
     for p in sorted(configs):
         meta = read_quarto_config(p)
         report_quarto_controls(p, meta)
@@ -164,12 +159,13 @@ def report_migration_risks(root, srcs):
             print(f'{p}: REVIEW inheritance: this configuration is not merged; check its affected pages before building.')
 
 # %% ../nbs/04_migrate.ipynb #45197021
-def source_frontmatter(p):
-    "Frontmatter of a document or notebook"
+def source_frontmatter(p, source=None):
+    "Frontmatter of a document or notebook, optionally using its already-read source"
     p = Path(p)
-    if p.suffix=='.ipynb': txt = first((c.source for c in read_nb(p).cells if c.cell_type in ('markdown','raw') and c.source.startswith('---'))) or ''
-    else: txt = p.read_text()
-    return frontmatter(txt)[0]
+    if source is None: source = read_nb(p) if p.suffix=='.ipynb' else p.read_text()
+    if p.suffix=='.ipynb':
+        source = first(c.source for c in source.cells if c.cell_type in ('markdown','raw') and c.source.startswith('---')) or ''
+    return frontmatter(source)[0]
 
 def report_page_keys(
     p,             # Source path used in diagnostics
@@ -286,6 +282,31 @@ def quarto_config(qy, root, overrides=None):
     if drop: print(f"{root}: Octavo has no equivalent for {', '.join(drop)}")
     return cfg
 
+# %% ../nbs/04_migrate.ipynb #4a465c94
+def _convert_markdown(txt, procs, metadata, src, loc=''):
+    execution = python_execution(txt, metadata)
+    for line,enabled in execution.items():
+        if enabled: print(f'{src}:{line}{loc}: REVIEW execution: Python block remains executable; approve before building.')
+    return _apply_procs(repl_disabled_python(txt, execution), procs)
+
+def migrate_quarto_source(path, procs, extra_keys=(), dest=None):
+    "Convert one document or notebook and report risks using the same loaded source"
+    source = read_nb(path) if path.suffix=='.ipynb' else path.read_text()
+    metadata = source_frontmatter(path, source)
+    report_quarto_controls(path, metadata)
+    convert = partial(_convert_markdown, procs=procs, metadata=metadata, src=path)
+    if path.suffix=='.ipynb':
+        changed = False
+        for i,c in enumerate(c for c in source.cells if c.cell_type=='markdown'):
+            new = convert(c.source, loc=f' (Markdown cell {i+1})')
+            if new != c.source: c.source,changed = new,True
+        if changed: write_nb(source, path)
+    else:
+        new = convert(source)
+        if new != source: path.write_text(new)
+        source = new
+    report_page_keys(dest or path, extra_keys, metadata=source_frontmatter(path, source))
+
 # %% ../nbs/04_migrate.ipynb #291ef7a5
 def migrate_quarto(
     path,          # Source directory
@@ -309,14 +330,10 @@ def migrate_quarto(
     report_migration_risks(path, srcs)
     for src in srcs:
         procs = [partial(repl_qmd_links, moves=moves, src=src, root=path), repl_html_md_links]
-        if src.suffix!='.txt': procs += [repl_content_visible, repl_frontmatter_keys]
-        if src.suffix!='.txt': procs.append(partial(repl_disabled_python, metadata=source_frontmatter(src)))
-        if src.suffix=='.ipynb': migrate_nb_cells(src, procs)
-        else:                    migrate_md_file(src, procs)
+        if src.suffix=='.txt': migrate_md_file(src, procs)
+        else: migrate_quarto_source(src, procs+[repl_content_visible, repl_frontmatter_keys], extra_keys, moves.get(src))
 
     for old,new in moves.items(): old.rename(new)
-    for src in srcs:
-        if src.suffix!='.txt': report_page_keys(moves.get(src, src), extra_keys)
 
     if cfg: (path/CFG_FILE).write_text(yaml.dump(cfg, sort_keys=False))
     return moves
