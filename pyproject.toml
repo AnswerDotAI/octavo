@@ -15,12 +15,16 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = [ "aidialog>=0.0.30", "mdhtml[fill,hl]>=0.1.40", "pagefind[bin]" ]
+dependencies = [ "aidialog>=0.0.30", "fastcore>=2.2.34", "mdhtml[fill,hl]>=0.1.42", "pagefind[bin]", "watchdog" ]
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/octavo"
 Documentation = "https://AnswerDotAI.github.io/octavo/"
 
+[project.scripts]
+octavo-build = "octavo.cli:build_site"
+octavo-preview = "octavo.cli:preview_site"
+octavo-migrate-quarto = "octavo.migrate:octavo_migrate_quarto"
 [project.entry-points.nbdev]
 octavo = "octavo._modidx:d"
 

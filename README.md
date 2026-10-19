@@ -45,12 +45,21 @@ Read the [guide](guide.ipynb).
 
 Write the guide in `docs/guide.ipynb`. Links use source filenames. Octavo rewrites this link to `guide.html` for HTML output and retains `guide.md` for Markdown output.
 
-From the directory containing `docs/`, run the following Python code.
+From the directory containing `docs/`, build the site:
 
-```py
-from octavo.site import Site
-Site.from_dir('docs').build()
+```bash
+octavo-build docs
 ```
+
+To serve it locally and rebuild after edits:
+
+```bash
+octavo-preview docs
+```
+
+Both commands default to the current directory when the path is omitted. Preview opens a browser; refresh it after a rebuild. Use `octavo-preview --help` for server options.
+
+Python callers can use `Site.from_dir('docs').build()` from `octavo.site`.
 
 Your site is saved in `_site/`:
 
@@ -62,3 +71,7 @@ guide.md
 pagefind/   # helpers
 _octavo/
 ```
+
+## Migrating from Quarto
+
+For `octavo-migrate-quarto`, read the [migration guide](https://AnswerDotAI.github.io/octavo/migrate.html).

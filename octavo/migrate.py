@@ -1,25 +1,58 @@
-"""Convert Quarto sources and settings for Octavo
+r"""Convert Quarto sources and settings for Octavo
 
-`migrate_quarto` converts Quarto sources in place. Commit or back up the source tree before calling it. It renames QMD documents, updates links and metadata, and reports unsupported settings. It preserves an existing `octavo.yml` and leaves the original Quarto configuration for review.
+`octavo-migrate-quarto` converts a source-root Quarto project in place. Read the migration instructions below before running it. For nbdev projects, use nbdev's migration instructions and `nbdev-migrate-octavo`.
 
-The conversion does not port themes, CSS, layouts, shortcodes, or execution settings. Review the reported differences and compare the rendered site with a saved Quarto build before publishing.
+Python callers use `migrate_quarto` with a configuration callback. `quarto_project_config` handles source-root projects; integrations supply their own callback and any extra accepted page keys. Octavo does not read nbdev project configuration.
 
-The caller supplies a configuration callback and can pass extra accepted page keys. Octavo does not read nbdev project configuration.
+## Migration instructions (share this with your AI)
+
+Help me migrate this Quarto site to Octavo. Start with a read-only assessment. Propose a short plan and ask for approval before changing sources, executing project code, or accepting any loss of behavior. Use `nbdev-migrate-octavo` for an nbdev project instead of the standalone command.
+
+Read `_quarto.yml`, its profiles and included metadata, directory `_metadata.yml` files, page frontmatter, build scripts and deployment workflows. Identify the source root, output directory, public URL and deployment subpath. Inventory the features this site actually uses. The command's warnings are not a complete compatibility assessment: supported key names can still have unsupported values or different behavior.
+
+Before conversion, commit or back up all inputs, including needed untracked files. Preserve the complete rendered Quarto site outside both the source tree and output directory, including assets, search files and feeds. If a baseline build is needed, inspect its execution settings and ask before running project code. Record pre-existing build failures. Migration edits sources in place without rollback; retaining `_quarto.yml` does not make the converted sources Quarto-compatible.
+
+After approval, run `octavo-migrate-quarto` from the source root, or `octavo-migrate-quarto /path/to/site`. Keep its output and review the diff. It renames `.qmd` documents to `.md`, updates source links and `.html.md` links, converts conditional block markers, and moves `subtitle` or legacy `summary` to `description` when no description exists. Notebook code and saved outputs are retained. It creates missing `octavo.yml` from the root `_quarto.yml`, with `output` defaulting to `_site` and sidebar navigation disabled when no Quarto sidebar is configured. Explicit sidebar entries are converted. Existing Octavo configuration is preserved. It does not migrate Python render scripts or merge profiles and included configuration.
+
+Turn the assessment and `REVIEW` diagnostics into a short, site-specific list of affected files, proposed changes and decisions. Resolve execution and publication risks before the first Octavo build:
+
+- **Execution.** Inventory executable code fences and notebooks, plus `execute`, `eval`, `freeze` and cache settings at every level. Octavo runs Markdown `{python}` blocks at build time and displays their output rather than their source. The migrator converts explicit document/cell `eval: false` Python fences to display-only fences. It does not resolve inherited execution settings or reproduce frozen results. Review every `REVIEW execution` location before building, including remaining executable blocks and cell overrides. Do not treat successful conversion as permission to execute. Propose how each disabled or frozen example will retain its published result without unexpectedly executing code.
+- **Publication scope and drafts.** List each draft and its effective draft mode. Ask whether it should be excluded or remain directly accessible but unlinked; these are different behaviors. The migrator reports drafts but does not choose for you. Inspect `draft`, `draft-mode`, `project.render`, resource declarations and exclusions. Octavo's visible-file discovery differs from Quarto's publication selection. Octavo publishes visible files beneath the source directory; paths with a component starting with `.` or `_` are omitted. Use `exclude` globs relative to that directory for private notes, drafts, generators and other non-public files. Matching a directory excludes its contents. Verify the output list, listings, search and feeds before publishing; a hidden navigation link is not a privacy control.
+- **Configuration and metadata.** Compare the old settings with `octavo.yml`, including settings inherited from profiles and `_metadata.yml`. Check author dictionaries and URLs, dates, categories, title banners, descriptions, social cards and preview images. Do not flatten structured metadata merely to make the build succeed. Report unsupported values as well as unknown keys.
+- **Output and deployment.** Check the resolved `output` destination before building: the build replaces it. Relative output paths are based on the source root. Update CI, hosting previews and publish directories after approval. Review pre/post-build hooks and generated assets; the standalone command does not port them.
+
+Review content and presentation against the baseline:
+
+- **Styles and layout.** First compare font family and size, header background, text colors and link colors against the baseline. Prefer a small site stylesheet using Octavo's existing header and prose variables. Use source-root-relative paths for site `css`, without a leading `/`, and verify the generated references on both the homepage and a nested article. Inspect Octavo's rendered HTML before adapting CSS. Keep typography/palette changes separate from grid changes and category repositioning; ask before expanding the scope. It has no Bootstrap or Quarto compatibility layer. Replace Bootstrap-dependent markup with site-specific classes and CSS rather than enabling the old stylesheet wholesale. Site-level Quarto CSS is not automatically carried over; page `css` still applies. Check columns, wide content, tables, callouts, collapsible blocks, light/dark themes, title areas and mobile layouts. Quarto's `article` and `full` layouts and classes such as `.column-page` and `.column-screen-inset-right` need manual CSS replacements. Octavo supports `page-layout: custom` for hand-built pages. Compare table-of-contents depth on ordinary and custom pages.
+- **Conditional content and shortcodes.** Inspect every `when-format` and `unless-format` conversion in HTML and Markdown. Exclusion conditions are not reliably preserved, and Markdown bodies inside HTML-only blocks need manual conversion; use a raw `{=html}` block where appropriate and inspect the result. Search for `{{<` and replace unsupported include/video shortcodes deliberately. Check embedded media, bibliography files, citations, footnotes and cross-references on representative pages.
+- **Navigation and public URLs.** Compare left and right navbar links, dropdowns, icons, footer, favicon, sidebar order, anchors and search results. Do not introduce a documentation sidebar where the baseline has none. Use `sidebar: false` site-wide for a blog, or on its directory index for a blog inside a documentation site. Verify which descendants inherit it. Add explicit links for dropped automatic/glob sidebar entries. Test historical aliases at the actual host, including extensionless paths. Markdown-copy URLs change from `.html.md` to `.md` without automatic redirects. Report URL changes and agree on redirect handling.
+- **Listings and feeds.** If the listing TOC repeats every post, propose `toc: false` on that index. Index settings are inherited: restore `toc: true` on articles or their directory index if their heading TOCs should remain. Check category filtering separately from where the controls appear; repositioning is a layout decision. Check ordering, categories, author display, dates, drafts and image selection. Compare RSS entries and full versus partial content. Test social previews with the public `site-url` and explicit page images; do not assume Octavo selects the first image from page content.
+- **Scripts and maths.** Review HTML includes and external scripts. Use Octavo's `js` setting where suitable; it loads module scripts, which can change script behavior. Migration sets `math: dollars`; check maths and escape literal dollars near maths as `\$`.
+- **Remaining references.** Search the whole project for `.qmd`, including generators, tests, workflows, contributor instructions and stored notebook outputs. Mechanical replacement is textual, not link-aware. Inspect changes to examples and other text as well as actual links. Run the full project test suite after updating paths and globs; verify that tests still find their documentation inputs. Regenerate saved notebook outputs that contain old links.
+
+After approving the remaining edits and execution plan, build with `octavo-build /path/to/site`. Compare HTML, Markdown, assets, file lists and feeds with the baseline. Separate pre-existing failures, agreed changes and regressions. A successful build alone is not acceptance.
+
+Serve the baseline separately from `octavo-preview /path/to/site`. Verify their document roots and test the actual deployment subpath, not only `/`. At desktop and phone widths, test menus, anchors, images, search from the homepage and nested pages, and the optional features found in the assessment.
+
+Report the changes, checks actually run, unresolved differences, omitted settings and decisions I need to make. Keep the original configuration and baseline until I review the migration. Only then remove unused Quarto configuration and support files, after checking that no remaining workflow uses them. Do not publish without approval.
 
 Docs: https://AnswerDotAI.github.io/octavo/migrate.html.md"""
 
 # AUTOGENERATED! DO NOT EDIT! File to edit: ../nbs/04_migrate.ipynb.
 
 # %% auto #0
-__all__ = ['repl_qmd_links', 'repl_html_md_links', 'repl_content_visible', 'repl_frontmatter_keys', 'source_frontmatter',
+__all__ = ['repl_qmd_links', 'repl_html_md_links', 'repl_content_visible', 'repl_frontmatter_keys', 'python_blocks',
+           'repl_disabled_python', 'report_quarto_controls', 'report_migration_risks', 'source_frontmatter',
            'report_page_keys', 'migrate_nb_cells', 'migrate_md_file', 'quarto_sidebar', 'read_quarto_config',
-           'quarto_config', 'migrate_quarto']
+           'quarto_config', 'migrate_quarto', 'quarto_project_config', 'octavo_migrate_quarto']
 
 # %% ../nbs/04_migrate.ipynb #bc4249a3
 import yaml
 from fastcore.utils import *
+from fastcore.script import call_parse
 from fastcore.nbio import read_nb, write_nb
 from . import *
+from mdhtml import blocks
 
 # %% ../nbs/04_migrate.ipynb #1044647d
 def _qmd_moves(path):
@@ -73,6 +106,62 @@ def repl_frontmatter_keys(s):
     if not fm or 'description' in fm or not (old := first(k for k in ('subtitle','summary') if k in fm)): return s
     fm['description'] = fm.pop(old)
     return f'---\n{_dump_fm(fm)}---\n\n{body.lstrip(chr(10))}'
+
+# %% ../nbs/04_migrate.ipynb #7af5ed04
+def python_blocks(txt):
+    "Executable Python fences with source line locations; never execute them"
+    return [b for b in blocks(txt, nested=True) if b['type']=='code_block' and b.get('info')=='{python}']
+
+def repl_disabled_python(txt, metadata=None):
+    "Make explicitly disabled Python fences display-only, preserving their bodies"
+    if metadata is None: metadata = frontmatter(txt)[0]
+    execute = metadata.get('execute', {})
+    default = execute.get('eval') if isinstance(execute, dict) else execute
+    lines = txt.splitlines(keepends=True)
+    for b in python_blocks(txt):
+        opts = []
+        for line in b['text'].splitlines():
+            if not line.startswith('#|'): break
+            opts.append(line[2:])
+        opts = yaml.safe_load('\n'.join(opts)) or {}
+        if not isinstance(opts, dict): continue
+        if opts.get('eval', default) is False:
+            i = b['fence_start']
+            lines[i] = lines[i].replace('{python}', 'python', 1)
+    return ''.join(lines)
+
+# %% ../nbs/04_migrate.ipynb #da5276bc
+def report_quarto_controls(p, metadata):
+    "Report execution and publication decisions separately from unsupported presentation keys"
+    if metadata.get('draft') is True: print(f'{p}: REVIEW publication: draft page; choose exclusion or unlinked behavior before building.')
+    if mode := nested_idx(metadata, 'website', 'draft-mode'):
+        print(f'{p}: REVIEW publication: draft-mode={mode!r} is not preserved; exclusion is not equivalent to unlinked.')
+    if any(k in metadata for k in ('execute', 'eval', 'freeze')):
+        print(f'{p}: REVIEW execution: check inherited settings, cell overrides and frozen results before building.')
+    if any(k in metadata for k in ('metadata-files', 'profile', 'profiles')):
+        print(f'{p}: REVIEW metadata: included files and profiles are not merged; resolve execution, drafts and navigation manually.')
+
+# %% ../nbs/04_migrate.ipynb #3437dfdc
+def report_migration_risks(root, srcs):
+    "Report unconverted configuration and executable Markdown before source changes"
+    configs = set(root.glob('_quarto*.yml'))
+    for src in srcs:
+        for folder in (src.parent, *src.parent.parents):
+            if not folder.is_relative_to(root): break
+            if (p := folder/'_metadata.yml').is_file(): configs.add(p)
+        if src.suffix=='.txt': continue
+        meta = source_frontmatter(src)
+        report_quarto_controls(src, meta)
+        texts = [c.source for c in read_nb(src).cells if c.cell_type=='markdown'] if src.suffix=='.ipynb' else [src.read_text()]
+        for i,txt in enumerate(texts):
+            for b in python_blocks(repl_disabled_python(txt, meta)):
+                loc = f' (Markdown cell {i+1})' if src.suffix=='.ipynb' else ''
+                print(f"{src}:{b['fence_start']+1}{loc}: REVIEW execution: Python block remains executable; approve before building.")
+    for p in sorted(configs):
+        meta = read_quarto_config(p)
+        report_quarto_controls(p, meta)
+        if p.name!='_quarto.yml':
+            print(f'{p}: REVIEW inheritance: this configuration is not merged; check its affected pages before building.')
 
 # %% ../nbs/04_migrate.ipynb #45197021
 def source_frontmatter(p):
@@ -217,9 +306,11 @@ def migrate_quarto(
 
     files = source_files(path).map(lambda o: path/o)
     srcs = files.filter(lambda p: p.suffix in ('.ipynb','.qmd','.md','.txt'))
+    report_migration_risks(path, srcs)
     for src in srcs:
         procs = [partial(repl_qmd_links, moves=moves, src=src, root=path), repl_html_md_links]
         if src.suffix!='.txt': procs += [repl_content_visible, repl_frontmatter_keys]
+        if src.suffix!='.txt': procs.append(partial(repl_disabled_python, metadata=source_frontmatter(src)))
         if src.suffix=='.ipynb': migrate_nb_cells(src, procs)
         else:                    migrate_md_file(src, procs)
 
@@ -229,3 +320,24 @@ def migrate_quarto(
 
     if cfg: (path/CFG_FILE).write_text(yaml.dump(cfg, sort_keys=False))
     return moves
+
+# %% ../nbs/04_migrate.ipynb #d3182919
+def quarto_project_config(root):
+    "Convert a source-root Quarto project's settings, output directory and sidebar"
+    root = Path(root)
+    qy = read_quarto_config(root/'_quarto.yml')
+    cfg = quarto_config(qy, root)
+    cfg['output'] = nested_idx(qy, 'project', 'output-dir') or '_site'
+    sb = nested_idx(qy, 'website', 'sidebar')
+    cfg['sidebar'] = sb is not None and sb is not False
+    if cfg['sidebar']: cfg |= quarto_sidebar(sb, root/'_quarto.yml')
+    return cfg
+
+# %% ../nbs/04_migrate.ipynb #e4e2d2c3
+@call_parse(pos=['path'])
+def octavo_migrate_quarto(
+    path:str='.' # Source directory containing `_quarto.yml` or `octavo.yml`
+):
+    "Convert a Quarto project to Octavo in place; commit or back up first"
+    moves = migrate_quarto(Path(path).expanduser().resolve(), quarto_project_config)
+    for old,new in moves.items(): print(f'{old} -> {new}')

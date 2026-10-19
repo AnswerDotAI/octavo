@@ -28,7 +28,7 @@ Docs: https://AnswerDotAI.github.io/octavo/site.html.md"""
 
 # %% auto #0
 __all__ = ['DEFAULTS', 'DOC_EXTS', 'BLOCK_KEYS', 'SITE_KEYS', 'PAGE_KEYS', 'Site', 'Section', 'relhref', 'read_cfg', 'Linker',
-           'alias_path', 'redirect_html', 'unknown_keys']
+           'alias_path', 'redirect_html', 'unknown_keys', 'resolve_output']
 
 # %% ../nbs/03_site.ipynb #3e5dc2d7
 import os, shutil, warnings, yaml
@@ -313,9 +313,12 @@ def _fmt_date(d):
         return f"{_MONTHS[int(m)-1]} {int(day)}, {y}"
     except Exception: return d
 
-def _author(p:Page):
-    a = p.meta.get('author')
-    return ', '.join(a) if isinstance(a, list) else (a or '')
+def _author_name(a, links=False):
+    name = a['name'] if isinstance(a, dict) else a
+    if links and isinstance(a, dict) and (url := a.get('url')): return to_xml(ft('a', name, href=url), indent=False)
+    return escape(name) if links else name
+
+def _author(p:Page, links=False): return ', '.join(_author_name(a, links) for a in listify(p.meta.get('author')))
 
 def _rss_date(d):
     dt = datetime.fromisoformat(str(d))
@@ -385,7 +388,7 @@ def render_listing(self:Site, page:Page):
         cats = L(p.meta.get('categories')).map(str)
         cat_data = escape('|' + '|'.join(t.strip().lower() for t in cats) + '|')
         parts = [f'## {_link(p)}']
-        byline = ' · '.join(filter(None, [_fmt_date(p.meta.get('date')), _author(p)]))
+        byline = ' · '.join(filter(None, [_fmt_date(p.meta.get('date')), _author(p, links=True)]))
         if byline: parts.append(f'{byline}\n{{: .listing-meta}}')
         if desc := p.meta.get('description'): parts.append(f'{desc}\n{{: .listing-description}}')
         if cats:
@@ -453,6 +456,19 @@ def unknown_keys(settings:dict, # Settings with underscore keys, as `snake_keys`
         if b in keys and b in BLOCK_KEYS and isinstance(v, dict): res += [f'{b}.{k}' for k in v if k not in BLOCK_KEYS[b]]
     return res
 
+# %% ../nbs/03_site.ipynb #18cc793d
+def resolve_output(root, output):
+    "Resolve an output directory, rejecting the source directory and its ancestors"
+    if not output: raise ValueError('Set output in octavo.yml or pass an output directory')
+    out = Path(output).expanduser()
+    if root:
+        root = Path(root).expanduser().resolve()
+        if not root.is_dir(): raise NotADirectoryError(root)
+        out = root/out
+    out = out.resolve()
+    if root and root.is_relative_to(out): raise ValueError('Output must not contain sources')
+    return out
+
 # %% ../nbs/03_site.ipynb #1f0cc5ff
 async def _build_search(out):
     cfg = IndexConfig(root_selector='main', output_path=str(out/'pagefind'))
@@ -466,11 +482,7 @@ def build(self:Site,
           head=(),      # Extra chunks inserted verbatim into every page's `head`
           **kwargs):    # Passed to `Doc.to_html`
     "Write every page as HTML and GFM, with the redirects, generated files, assets, and sitemap"
-    out = out or self.settings.get('output')
-    if not out: raise ValueError("Pass `out` or set `output` in octavo.yml")
-    out = Path(out).expanduser()
-    if self.root and not out.is_absolute(): out = Path(self.root).expanduser()/out
-    if self.root and out.resolve()==Path(self.root).resolve(): raise ValueError("Output directory cannot be the source directory")
+    out = resolve_output(self.root, out or self.settings.get('output'))
     shutil.rmtree(out, ignore_errors=True)
     if unk := unknown_keys(self.settings, SITE_KEYS): warnings.warn(f"Octavo ignores these site settings: {', '.join(unk)}")
     miss = {}
