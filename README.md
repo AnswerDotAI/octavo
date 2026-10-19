@@ -31,7 +31,7 @@ title: My project
 output: ../_site
 ```
 
-The output path is relative to `docs/`. The build replaces that directory; use a destination reserved for generated files.
+The output path is relative to `docs/`. Sources and output must be separate directories; neither may contain the other. The build replaces the output directory, so reserve it for generated files.
 
 In `docs/index.md`:
 

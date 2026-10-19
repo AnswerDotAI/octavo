@@ -86,7 +86,8 @@ def serve_preview(
 ):
     "Serve build output and rerun `cmd` when source files change"
     root = Path(root).expanduser().resolve()
-    out = resolve_output(root, out)
+    out = resolve_output(None, out)
+    if root.is_relative_to(out): raise ValueError('Output must not contain the watched directory')
     http = partial(SimpleHTTPRequestHandler, directory=str(out))
     with suppress(KeyboardInterrupt), _watch_changes(root, out) as changed, ThreadingHTTPServer((host, port), http) as server:
         _rebuild(root, out, cmd)

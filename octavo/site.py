@@ -461,13 +461,14 @@ def unknown_keys(settings:dict, # Settings with underscore keys, as `snake_keys`
 
 # %% ../nbs/03_site.ipynb #18cc793d
 def resolve_output(root, output):
-    "Resolve an output directory, rejecting the source directory and its ancestors"
+    "Resolve an output directory that neither contains nor sits inside the sources"
     if not output: raise ValueError('Set output in octavo.yml or pass an output directory')
     out = Path(output).expanduser().resolve()
     if root:
         root = Path(root).expanduser().resolve()
         if not root.is_dir(): raise NotADirectoryError(root)
-    if root and root.is_relative_to(out): raise ValueError('Output must not contain sources')
+    if root and (root.is_relative_to(out) or out.is_relative_to(root)):
+        raise ValueError(f'Output {out} and sources {root} must not overlap; choose separate directories')
     return out
 
 # %% ../nbs/03_site.ipynb #1f0cc5ff
