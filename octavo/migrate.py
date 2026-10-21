@@ -6,35 +6,200 @@ Python callers use `migrate_quarto` with a configuration callback. `quarto_proje
 
 ## Migration instructions (share this with your AI)
 
-Help me migrate this Quarto site to Octavo. Start with a read-only assessment. Propose a short plan and ask for approval before changing sources, executing project code, or accepting any loss of behavior. Use `nbdev-migrate-octavo` for an nbdev project instead of the standalone command.
+Help me migrate this Quarto site to Octavo. Investigate technical questions yourself. Ask me before changing source files, running project code, removing existing behavior, or publishing. If you discover work outside the agreed plan, explain it and ask for permission before proceeding.
 
-Read `_quarto.yml`, its profiles and included metadata, directory `_metadata.yml` files, page frontmatter, build scripts and deployment workflows. Identify the source root, output directory, public URL and deployment subpath. Inventory the features this site actually uses. The command's warnings are not a complete compatibility assessment: supported key names can still have unsupported values or different behavior.
+For an nbdev project, follow nbdev’s migration instructions and use `nbdev-migrate-octavo` instead of the standalone command below.
 
-Before conversion, commit or back up all inputs, including needed untracked files. Preserve the complete rendered Quarto site outside both the source tree and output directory, including assets, search files and feeds. If a baseline build is needed, inspect its execution settings and ask before running project code. Record pre-existing build failures. Migration edits sources in place without rollback; retaining `_quarto.yml` does not make the converted sources Quarto-compatible.
+### 1. Inspect the project without changing files
 
-After approval, run `octavo-migrate-quarto` from the source root, or `octavo-migrate-quarto /path/to/site`. Keep its output and review the diff. It renames `.qmd` documents to `.md`, updates source links and `.html.md` links, converts conditional block markers, and moves `subtitle` or legacy `summary` to `description` when no description exists. Notebook code and saved outputs are retained. It creates missing `octavo.yml` from the root `_quarto.yml`, preserving explicit Quarto output settings and leaving `output` unset otherwise. Sidebar navigation is disabled when no Quarto sidebar is configured. Explicit sidebar entries are converted. Existing Octavo configuration is preserved. It does not migrate Python render scripts or merge profiles and included configuration.
+Find the source root: the directory containing `_quarto.yml`.
 
-Turn the assessment and `REVIEW` diagnostics into a short, site-specific list of affected files, proposed changes and decisions. Resolve execution and publication risks before the first Octavo build:
+Read the files that contribute settings:
 
-- **Execution.** Inventory executable code fences and notebooks, plus `execute`, `eval`, `freeze` and cache settings at every level. Octavo runs Markdown `{python}` blocks at build time and displays their output rather than their source. The migrator converts explicit document/cell `eval: false` Python fences to display-only fences. It does not resolve inherited execution settings or reproduce frozen results. Review every `REVIEW execution` location before building, including remaining executable blocks and cell overrides. Do not treat successful conversion as permission to execute. Propose how each disabled or frozen example will retain its published result without unexpectedly executing code.
-- **Publication scope and drafts.** List each draft and its effective draft mode. Ask whether it should be excluded or remain directly accessible but unlinked; these are different behaviors. The migrator reports drafts but does not choose for you. Inspect `draft`, `draft-mode`, `project.render`, resource declarations and exclusions. Octavo's visible-file discovery differs from Quarto's publication selection. Octavo publishes visible files beneath the source directory; paths with a component starting with `.` or `_` are omitted. Use `exclude` globs relative to that directory for private notes, drafts, generators and other non-public files. Matching a directory excludes its contents. Verify the output list, listings, search and feeds before publishing; a hidden navigation link is not a privacy control.
-- **Configuration and metadata.** Compare the old settings with `octavo.yml`, including settings inherited from profiles and `_metadata.yml`. Check author dictionaries and URLs, dates, categories, title banners, descriptions, social cards and preview images. Do not flatten structured metadata merely to make the build succeed. Report unsupported values as well as unknown keys.
-- **Output and deployment.** Check the resolved `output` destination before building: the build replaces it. Sources and output must not overlap in either direction, even for hidden output directories. If `output` is unset or the preserved Quarto destination overlaps, agree on a separate destination before building. Do not silently relocate it. For example, sources in `docs/` can use `output: ../_site`. YAML output is relative to `octavo.yml`. Explicit Python output arguments and CLI `--output` are relative to the working directory. Update CI, hosting previews and publish directories after approval. Review pre/post-build hooks and generated assets; the standalone command does not port them.
+- `_quarto.yml`.
+- Project profiles named `_quarto-<profile>.yml`. Identify which profiles the build and deployment commands select.
+- Configuration files referenced through `metadata-files`.
+- Directory `_metadata.yml` files.
+- Page frontmatter.
 
-Review content and presentation against the baseline:
+Read build scripts and deployment workflows. Identify the current output directory, public URL, and any deployment subpath, such as `/blog/`.
 
-- **Styles and layout.** First compare font family and size, header background, text colors and link colors against the baseline. Prefer a small site stylesheet using Octavo's existing header and prose variables. Use source-root-relative paths for site `css`, without a leading `/`, and verify the generated references on both the homepage and a nested article. Inspect Octavo's rendered HTML before adapting CSS. Keep typography/palette changes separate from grid changes and category repositioning; ask before expanding the scope. It has no Bootstrap or Quarto compatibility layer. Replace Bootstrap-dependent markup with site-specific classes and CSS rather than enabling the old stylesheet wholesale. Site-level Quarto CSS is not automatically carried over; page `css` still applies. Check columns, wide content, tables, callouts, collapsible blocks, light/dark themes, title areas and mobile layouts. Quarto's `article` and `full` layouts and classes such as `.column-page` and `.column-screen-inset-right` need manual CSS replacements. Octavo supports `page-layout: custom` for hand-built pages. Compare table-of-contents depth on ordinary and custom pages.
-- **Conditional content and shortcodes.** Inspect every `when-format` and `unless-format` conversion in HTML and Markdown. Exclusion conditions are not reliably preserved, and Markdown bodies inside HTML-only blocks need manual conversion; use a raw `{=html}` block where appropriate and inspect the result. Search for `{{<` and replace unsupported include/video shortcodes deliberately. Check embedded media, bibliography files, citations, footnotes and cross-references on representative pages.
-- **Navigation and public URLs.** Compare left and right navbar links, dropdowns, icons, footer, favicon, sidebar order, anchors and search results. Do not introduce a documentation sidebar where the baseline has none. Use `sidebar: false` site-wide for a blog, or on its directory index for a blog inside a documentation site. Verify which descendants inherit it. Add explicit links for dropped automatic/glob sidebar entries. Test historical aliases at the actual host, including extensionless paths. Markdown-copy URLs change from `.html.md` to `.md` without automatic redirects. Report URL changes and agree on redirect handling.
-- **Listings and feeds.** If the listing TOC repeats every post, propose `toc: false` on that index. Index settings are inherited: restore `toc: true` on articles or their directory index if their heading TOCs should remain. Check category filtering separately from where the controls appear; repositioning is a layout decision. Check ordering, categories, author display, dates, drafts and image selection. Compare RSS entries and full versus partial content. Test social previews with the public `site-url` and explicit page images; do not assume Octavo selects the first image from page content.
-- **Scripts and maths.** Review HTML includes and external scripts. Use Octavo's `js` setting where suitable; it loads module scripts, which can change script behavior. Migration sets `math: dollars`; check maths and escape literal dollars near maths as `\$`.
-- **Remaining references.** Search the whole project for `.qmd`, including generators, tests, workflows, contributor instructions and stored notebook outputs. Mechanical replacement is textual, not link-aware. Inspect changes to examples and other text as well as actual links. Run the full project test suite after updating paths and globs; verify that tests still find their documentation inputs. Regenerate saved notebook outputs that contain old links.
+Use the checks in steps 4 and 6 to identify which parts of the site need attention.
 
-After approving the remaining edits and execution plan, build with `octavo-build /path/to/site`. Compare HTML, Markdown, assets, file lists and feeds with the baseline. Separate pre-existing failures, agreed changes and regressions. A successful build alone is not acceptance.
+### 2. Agree on the changes and save the original site
 
-Serve the baseline separately from `octavo-preview /path/to/site`. Verify their document roots and test the actual deployment subpath, not only `/`. At desktop and phone widths, test menus, anchors, images, search from the homepage and nested pages, and the optional features found in the assessment.
+Before changing files, explain the proposed migration and ask for approval. Identify:
 
-Report the changes, checks actually run, unresolved differences, omitted settings and decisions I need to make. Keep the original configuration and baseline until I review the migration. Only then remove unused Quarto configuration and support files, after checking that no remaining workflow uses them. Do not publish without approval.
+- Which files will change.
+- Whether any project code needs to run.
+- Whether the site uses drafts, how Quarto currently handles them, and what to do given Octavo’s lack of support.
+- Where Octavo will write the built site.
+- Any existing features you expect the migration not to preserve.
+
+Commit or back up all inputs, including needed untracked files. Migration edits sources in place and has no automatic rollback. Keeping `_quarto.yml` does not make the converted sources usable by Quarto.
+
+Save a complete copy of the Quarto-rendered site for comparison, including assets, search files, and feeds. Keep this copy outside both the source directory and the proposed output directory.
+
+If the Quarto site needs rebuilding, inspect its execution settings and obtain approval before running project code. Record any existing build failures.
+
+### 3. Convert the sources and review the changes
+
+Run:
+
+```bash
+octavo-migrate-quarto /path/to/site
+```
+
+You can omit the path when running from the source root.
+
+The command:
+
+- Renames `.qmd` documents to `.md` and updates references to them.
+- Changes Markdown-copy links from `.html.md` to `.md`.
+- Converts Quarto conditional block markers.
+- Moves `subtitle`, or a legacy `summary`, to `description` when the page has no description.
+- Preserves notebook code cells and saved outputs.
+- Creates `octavo.yml` if it is missing. Existing Octavo configuration is left unchanged.
+- Copies an explicit Quarto output directory. If none is specified, it leaves `output` unset.
+- Converts explicit sidebar entries. If Quarto has no sidebar, it disables Octavo’s generated sidebar.
+
+It does not merge profiles or included configuration files, port render scripts, or update deployment workflows.
+
+Save the migration command’s output and review the changed files. Filename replacements also affect examples and prose, not just links. Check that those edits still make sense.
+
+### 4. Resolve execution, publication, and configuration before building
+
+Investigate each `REVIEW` message from the migration command.
+
+**Decide which code may run**
+
+Inspect Python fences, notebooks, and the `execute`, `eval`, `freeze`, and cache settings that apply to them. Include settings inherited from project profiles, included files, and directory metadata.
+
+Octavo executes Markdown `{python}` blocks during builds. It displays their output rather than their source.
+
+The migrator changes Python fences with an explicit document or cell `eval: false` into display-only `python` fences. It does not resolve inherited settings or reproduce frozen results.
+
+Octavo does not support Quarto’s `freeze` setting. For pages using `freeze`, identify which published results would need to be preserved and propose how to retain them. Review each `REVIEW execution` message. Before building, identify which Python blocks Octavo will run and ask me to approve running them.
+
+**Decide which files may be published**
+
+Check for `draft`, `website.drafts`, and `website.draft-mode`, including settings inherited from directory metadata and profiles. Octavo does not currently support these settings. If the site uses them, report the affected pages and their Quarto behavior. Ask how to proceed before building; do not silently publish drafts or replace their settings with exclusions.
+
+Octavo publishes visible files beneath the source root. It omits paths with any component beginning with `.` or `_`. If we agree to exclude particular files, use source-relative `exclude` globs. Check drafts, private notes, generators, and other files that must not be published. Excluding a directory excludes its contents.
+
+Removing a page from navigation does not make it private. Do not assume Quarto’s `project.render` selection carries over.
+
+**Check the converted settings**
+
+Compare `octavo.yml` with the original configuration, including profiles, `metadata-files`, and directory `_metadata.yml` files.
+
+Check author names and URLs, dates, categories, title banners, descriptions, social cards, and preview images. Preserve structured metadata such as author dictionaries. Do not flatten it merely to make a build succeed.
+
+Report unsupported values as well as unknown keys. For each setting that needs manual conversion, explain the replacement or the behavior that will be lost.
+
+**Confirm the output directory**
+
+Octavo builds replace the output directory. That directory must not contain the sources or sit inside them, even under a hidden directory.
+
+If `output` is missing or overlaps the sources, ask me to approve a separate destination. Do not silently relocate the site.
+
+For sources in `docs/`, this YAML setting writes to a sibling directory:
+
+```yaml
+output: ../_site
+```
+
+YAML `output` paths are relative to `octavo.yml`. Explicit Python output paths and CLI `--output` paths are relative to the working directory.
+
+**Update build and deployment commands**
+
+Review pre-build and post-build hooks, render scripts, and generated assets. The standalone migrator does not port them.
+
+Update CI commands, hosting previews, and publish directories within the agreed scope. Inspect HTML includes and external scripts before adapting them. Octavo’s `js` setting loads scripts as modules; check whether existing scripts depend on non-module behavior.
+
+### 5. Build and run project checks
+
+After execution is approved and the checks above are resolved, run:
+
+```bash
+octavo-build /path/to/site
+```
+
+Search for remaining `.qmd` references in generators, tests, workflows, documentation, and saved outputs. Update references that should point to converted files. Run the project’s existing tests.
+
+### 6. Compare the built site with the Quarto copy
+
+Compare the generated HTML, Markdown, assets, file lists, and feeds. Record whether each difference is an existing problem, an agreed change, or a regression.
+
+Serve the saved Quarto site separately from:
+
+```bash
+octavo-preview /path/to/site
+```
+
+Confirm which directory each server serves. Test the deployment subpath, not only `/`. For a site published at `username.github.io/repositoryname`, test under `/repositoryname/`. Check the site at desktop and phone widths.
+
+Use the following checks for features present on this site.
+
+**Navigation and links**
+
+Compare both sides of the navbar, dropdowns, icons, footer, favicon, sidebar order, and anchors. Test images and search from both the homepage and a nested article.
+
+Replace dropped automatic or glob-based sidebar entries with explicit links.
+
+Where the Quarto site has no sidebar, use `sidebar: false` site-wide for a blog or on the blog directory index within a documentation site. Check which descendant pages inherit the setting.
+
+Test historical aliases at the actual host, including extensionless URLs. Markdown-copy URLs change from `.html.md` to `.md`; the migration does not create redirects. List changed URLs and agree on any redirects.
+
+**Fonts, colors, and page layout**
+
+First compare font families and sizes, header backgrounds, text colors, and link colors. Keep these adjustments separate from changes to columns, grids, or category-control placement. Ask before redesigning the layout.
+
+Prefer a small stylesheet using Octavo’s header and prose variables. Inspect the rendered HTML before adapting selectors. Quarto’s site-level CSS is not carried over automatically; page `css` still applies. CSS paths are source-root-relative without a leading `/`. Check stylesheet references on both the homepage and a nested article.
+
+Octavo has no Bootstrap or Quarto compatibility layer. Replace markup that depends on them with site-specific classes and CSS rather than loading the old stylesheet wholesale.
+
+Quarto’s `article` and `full` layouts, `.column-page`, and `.column-screen-inset-right` need manual replacements. Use `page-layout: custom` for hand-built pages where appropriate.
+
+Compare wide content, columns, tables, callouts, collapsible blocks, title areas, light and dark themes, and mobile layouts. Check table-of-contents depth on ordinary and custom pages.
+
+**Conditional content and embedded features**
+
+Inspect every converted `when-format` and `unless-format` block in both HTML and Markdown output. The migrator does not reliably preserve exclusion conditions.
+
+Markdown inside an HTML-only block is not converted to HTML. Convert the body manually where needed and use a raw `{=html}` block for the resulting HTML.
+
+Search for `{{<` and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages. Check whether mdhtml provides replacement syntax before writing a custom workaround.
+
+**Listings, drafts, and feeds**
+
+Check listing order, author display, dates, images, and category filtering. Test category filtering separately from the position of its controls.
+
+If a listing’s table of contents repeats every post, propose `toc: false` on that index. Descendants inherit index settings. Restore `toc: true` on articles or their directory index when article tables of contents should remain.
+
+Verify that the output files, listings, search results, and feeds include only the pages approved for publication. Check that excluded drafts do not appear and that drafts intended to be unlinked are not exposed through those lists.
+
+Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url` and explicit page images. Do not assume Octavo selects the first image in the page body.
+
+**Scripts and maths**
+
+Test adapted HTML includes and external scripts in the browser.
+
+Migration sets `math: dollars`. Check rendered maths and escape literal dollar signs near maths as `\$`.
+
+### 7. Report the result before publishing
+
+Fix differences within the agreed scope, rebuild, and repeat the affected checks. Ask before accepting a loss of behavior or extending the work.
+
+Report:
+
+- Changes made.
+- Builds, tests, and browser checks actually run.
+- Remaining differences from the Quarto site.
+- Settings or features not converted.
+- Decisions still needing my approval.
+
+Keep the saved Quarto site and original configuration until I review the migration. Before proposing removal of unused Quarto files, check that no workflow still uses them. Obtain approval before publishing.
 
 Docs: https://AnswerDotAI.github.io/octavo/migrate.html.md"""
 
