@@ -32,7 +32,7 @@ Before changing files, explain the proposed migration and ask for approval. Iden
 
 - Which files will change.
 - Whether any project code needs to run.
-- Whether the site uses drafts, how Quarto currently handles them, and what to do given Octavo’s lack of support.
+- Whether the site uses drafts, how Quarto currently handles them, and whether Octavo's unlinked behavior meets the publication requirements.
 - Where Octavo will write the built site.
 - Any existing features you expect the migration not to preserve.
 
@@ -83,7 +83,11 @@ Octavo does not support Quarto’s `freeze` setting. For pages using `freeze`, i
 
 **Decide which files may be published**
 
-Check for `draft`, `website.drafts`, and `website.draft-mode`, including settings inherited from directory metadata and profiles. Octavo does not currently support these settings. If the site uses them, report the affected pages and their Quarto behavior. Ask how to proceed before building; do not silently publish drafts or replace their settings with exclusions.
+Check for `draft`, `website.drafts`, and `website.draft-mode`, including settings inherited from directory metadata and profiles. Report the affected pages and their Quarto behavior. Ask how to proceed before building; do not silently publish drafts or replace their settings with exclusions.
+
+Octavo supports page-local `draft: true` with `draft-mode: unlinked` in `octavo.yml`. These pages remain public through their HTML, Markdown, and alias URLs but are omitted from generated navigation, listings, feeds, sitemap, and site search. Authored content links remain unchanged. Draft status does not disable code execution.
+
+Migration preserves page `draft` metadata but does not copy `website.draft-mode` or resolve `website.drafts`, profiles, or inherited draft metadata. With approval, set unlinked mode explicitly and put `draft: true` on each affected page. Without that mode, drafts remain discoverable. Draft status does not inherit from directory indexes. The `gone` and `visible` modes, Draft banner, and preview-visible override are not supported.
 
 Octavo publishes visible files beneath the source root. It omits paths with any component beginning with `.` or `_`. If we agree to exclude particular files, use source-relative `exclude` globs. Check drafts, private notes, generators, and other files that must not be published. Excluding a directory excludes its contents.
 
@@ -177,7 +181,7 @@ Check listing order, author display, dates, images, and category filtering. Test
 
 If a listing’s table of contents repeats every post, propose `toc: false` on that index. Descendants inherit index settings. Restore `toc: true` on articles or their directory index when article tables of contents should remain.
 
-Verify that the output files, listings, search results, and feeds include only the pages approved for publication. Check that excluded drafts do not appear and that drafts intended to be unlinked are not exposed through those lists.
+Verify that output files contain only pages approved for publication. Unlinked drafts must remain accessible through their HTML, Markdown, and alias URLs but absent from generated navigation, listings, category counts, sitemap, site search, and feeds. Check authored links separately: Octavo leaves links to drafts in page content unchanged. Verify that excluded files are absent.
 
 Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url` and explicit page images. Do not assume Octavo selects the first image in the page body.
 
@@ -444,7 +448,7 @@ def quarto_config(qy, root, overrides=None):
     cfg |= _octavo_nav(root, qy, ny)
     drop = [f'website.{k}' for k in ws if k not in (*_WEBSITE_KEYS, 'navbar', 'sidebar')] + [f'format.html.{k}' for k in html if k not in _HTML_KEYS]
     drop += [k.replace('_','-') for k in unknown_keys(snake_keys(cfg), SITE_KEYS)]
-    if drop: print(f"{root}: Octavo has no equivalent for {', '.join(drop)}")
+    if drop: print(f"{root}: Octavo migration does not convert {', '.join(drop)}")
     return cfg
 
 # %% ../nbs/04_migrate.ipynb #4a465c94

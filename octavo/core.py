@@ -28,7 +28,8 @@ import re
 from html import escape as html_escape
 from fastcore.utils import *
 from fastcore.nbio import *
-from aidialog.dialog import msg2md as _msg2md, render_md, scode, snote
+from aidialog.dialog import render_md, scode, snote
+from aihist import msg2md as _msg2md
 from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2dom, rewrite
 
 # %% ../nbs/00_core.ipynb #d8fb9b68
