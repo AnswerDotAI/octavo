@@ -59,7 +59,7 @@ The command:
 - Converts Quarto conditional block markers.
 - Moves `subtitle`, or a legacy `summary`, to `description` when the page has no description.
 - Preserves notebook code cells and saved outputs.
-- Converts a notebook's raw frontmatter cell to Markdown, the only form Octavo reads.
+- Converts a raw frontmatter cell at the start of a notebook to Markdown, the only form Octavo reads.
 - Creates `octavo.yml` if it is missing. Existing Octavo configuration is left unchanged.
 - Copies an explicit Quarto output directory. If none is specified, it leaves `output` unset.
 - Converts explicit sidebar entries. If Quarto has no sidebar, it disables Octavo’s generated sidebar.
@@ -136,6 +136,8 @@ Search for remaining `.qmd` references in generators, tests, workflows, document
 
 Compare the generated HTML, Markdown, assets, file lists, and feeds. Record whether each difference is an existing problem, an agreed change, or a regression.
 
+Markdown copies keep the meaning of the source but not its exact spelling: expect escaped punctuation, changed blank lines, and maths written as `$\displaystyle …$`.
+
 Serve the saved Quarto site separately from:
 
 ```bash
@@ -158,7 +160,7 @@ Test historical aliases at the actual host, including extensionless URLs. Markdo
 
 **Fonts, colors, and page layout**
 
-First compare font families and sizes, header backgrounds, text colors, and link colors. Keep these adjustments separate from changes to columns, grids, or category-control placement. Ask before redesigning the layout.
+First compare font families and sizes, header backgrounds, text colors, and link colors. Keep these adjustments separate from changes to columns or grids. Ask before redesigning the layout.
 
 Prefer a small stylesheet using Octavo’s header and prose variables. Inspect the rendered HTML before adapting selectors. Quarto’s site-level CSS is not carried over automatically; page `css` still applies. CSS paths are source-root-relative without a leading `/`. Check stylesheet references on both the homepage and a nested article.
 
@@ -174,13 +176,13 @@ Inspect every converted `when-format` and `unless-format` block in both HTML and
 
 Markdown inside an HTML-only block is not converted to HTML. Convert the body manually where needed and use a raw `{=html}` block for the resulting HTML.
 
-Search for `{{<` and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages. Check whether mdhtml provides replacement syntax before writing a custom workaround.
+Search for `{{<` and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages. For citations, mdhtml supports an inline `::: bibliography` block cited with `[@key]`. It does not read `.bib` files or the `bibliography` frontmatter key, and a bare `@key` stays literal text.
 
 **Listings, drafts, and feeds**
 
-Check listing order, author display, dates, images, and category filtering. Test category filtering separately from the position of its controls.
+Check listing order, author display, dates, images, and category filtering.
 
-If a listing’s table of contents repeats every post, propose `toc: false` on that index. Descendants inherit index settings. Restore `toc: true` on articles or their directory index when article tables of contents should remain.
+Listing pages show category filters in place of a table of contents and ignore `toc`. Do not add `toc: false` to a listing index for this reason: descendants inherit it and lose their tables of contents.
 
 Verify that output files contain only pages approved for publication. Unlinked drafts must remain accessible through their HTML, Markdown, and alias URLs but absent from generated navigation, listings, category counts, sitemap, site search, and feeds. Check authored links separately: Octavo leaves links to drafts in page content unchanged. Verify that excluded files are absent.
 
