@@ -2,6 +2,17 @@
 
 <!-- do not remove -->
 
+## 0.0.4
+
+### New Features
+
+- Add Octavo migration ([#15](https://github.com/AnswerDotAI/octavo/pull/15)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Import msg2md from aihist and support mdhtml 0.1.44 ([#14](https://github.com/AnswerDotAI/octavo/pull/14)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- add quarto migration helper ([#13](https://github.com/AnswerDotAI/octavo/issues/13))
+- Adopt Quarto-style settings names, defaults, and warnings ([#12](https://github.com/AnswerDotAI/octavo/issues/12))
+- support page-specific social card images ([#11](https://github.com/AnswerDotAI/octavo/issues/11))
+
+
 ## 0.0.3
 
 ### New Features
