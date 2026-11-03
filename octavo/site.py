@@ -33,7 +33,7 @@ __all__ = ['DEFAULTS', 'DOC_EXTS', 'BLOCK_KEYS', 'SITE_KEYS', 'PAGE_KEYS', 'Site
 # %% ../nbs/03_site.ipynb #3e5dc2d7
 import os, shutil, warnings, yaml
 from html import escape, unescape
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit
 from fastcore.utils import *
 from fastcore.aio import run_sync
 from fastcore.xml import FT, ft, to_xml
@@ -340,23 +340,6 @@ def robots(self:Site):
     return f'Sitemap: {base.rstrip("/")}/sitemap.xml\n' if base else ''
 
 # %% ../nbs/03_site.ipynb #a9ede477
-_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-
-def _fmt_date(d):
-    if not d: return ''
-    d = str(d).strip()
-    try:
-        y,m,day = d[:10].split('-')
-        return f"{_MONTHS[int(m)-1]} {int(day)}, {y}"
-    except Exception: return d
-
-def _author_name(a, links=False):
-    name = a['name'] if isinstance(a, dict) else a
-    if links and isinstance(a, dict) and (url := a.get('url')): return to_xml(ft('a', name, href=url), indent=False)
-    return escape(name) if links else name
-
-def _author(p:Page, links=False): return ', '.join(_author_name(a, links) for a in listify(p.meta.get('author')))
-
 def _rss_date(d):
     dt = datetime.fromisoformat(str(d))
     if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)
@@ -365,7 +348,7 @@ def _rss_date(d):
 def _rss_item(base:str, p:Page):
     dt = FT('pubDate', (_rss_date(p.meta['date']),)) if p.meta.get('date') else None
     desc = ft('description', p.meta['description']) if 'description' in p.meta else None
-    by = ft('author', author) if (author := _author(p)) else None
+    by = ft('author', author) if (author := authors(p.meta)) else None
     url = f'{base.rstrip("/")}/{p.dest}'
     return ft('item', ft('title', p.title), ft('link', url), ft('guid', url), dt, desc, by)
 
@@ -384,6 +367,12 @@ def listing_pages(self:Site, page:Page, sort:str=None):
     if ifnone(sort, cfg.get('sort')) == 'date desc':
         sort_kw = dict(key=lambda p: str(p.meta.get('date') or ''), reverse=True)
     return items.sorted(**sort_kw)
+
+@patch
+def listing_href(self:Site, page:Page):
+    "URL from `page` to the first listing that includes it, or None"
+    lst = first(self.pages, lambda o: 'listing' in o.meta and page in self.listing_pages(o))
+    return relhref(page.dest, lst.dest) if lst else None
 
 @patch
 def rss_feed(self:Site, page:Page):
@@ -405,8 +394,8 @@ def categories_nav(self:Site, page:Page):
     for p in items:
         for t in listify(p.meta.get('categories') or []): counts[t] = counts.get(t, 0) + 1
     if not counts: return ''
-    lis = f'<li><a href="#category=" aria-current="true">All ({len(items)})</a></li>\n'
-    lis += '\n'.join(f'<li><a href="#category={t}">{t} ({c})</a></li>' for t,c in sorted(counts.items()))
+    lis = f'<li><a href="{cat_hash("")}" aria-current="true">All ({len(items)})</a></li>\n'
+    lis += '\n'.join(f'<li><a href="{cat_hash(t)}">{t} ({c})</a></li>' for t,c in sorted(counts.items()))
     return f'<nav class="categories-nav" aria-label="Filter by category"><ul>{lis}</ul></nav>'
 
 @patch
@@ -425,11 +414,11 @@ def render_listing(self:Site, page:Page):
         cats = L(p.meta.get('categories')).map(str)
         cat_data = escape('|' + '|'.join(t.strip().lower() for t in cats) + '|')
         parts = [f'## {_link(p)}']
-        byline = ' · '.join(filter(None, [_fmt_date(p.meta.get('date')), _author(p, links=True)]))
+        byline = ' · '.join(filter(None, [fmt_date(p.meta.get('date')), authors(p.meta, links=True)]))
         if byline: parts.append(f'{byline}\n{{: .listing-meta}}')
         if desc := p.meta.get('description'): parts.append(f'{desc}\n{{: .listing-description}}')
         if cats:
-            parts.append(' '.join(f'[{t}](<#category={quote(t, safe="")}>){{.listing-category}}' for t in cats) + '\n{: .listing-categories}')
+            parts.append(' '.join(f'[{t}](<{cat_hash(t)}>){{.listing-category}}' for t in cats) + '\n{: .listing-categories}')
         if img := p.meta.get('image'): parts.append(f'![](<{_img_href(img, p.rel)}>)')
         body = '\n\n'.join(parts)
         return f'::: {{.listing-card data-categories="{cat_data}"}}\n{body}\n:::'
@@ -512,7 +501,7 @@ async def _build_search(out):
 
 # %% ../nbs/03_site.ipynb #48fa0f35
 @patch
-@delegates(Doc.to_html, but=['link', 'header'])
+@delegates(Doc.to_html, but=['link'])
 def build(self:Site,
           out:str=None, # Output directory relative to cwd; defaults to the site's output setting
           head=(),      # Extra chunks inserted verbatim into every page's `head`
@@ -531,11 +520,11 @@ def build(self:Site,
         o = self.opts(pg)
         doc,lk = md2doc(text, math=o.math), self.linker(pg)
         custom = o.page_layout=='custom'
-        rend = doc.to_html(link=lk, header=False, **kwargs)
+        rend = doc.to_html(link=lk, **kwargs)
         content = ''
         if not custom:
             md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
-            content = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>' + doc.header
+            content = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>' + doc.header(self.listing_href(pg))
         if 'listing' in pg.meta: content += self.categories_nav(pg)
         content += str(rend)
         # `toc_depth` counts the page title's level, as Quarto does, and the table of contents starts below it
