@@ -9,7 +9,7 @@ Modules:
 - `octavo.site`: Configure and build a documentation website
 - `octavo.theme`: Default styles, icons, and page layout"""
 
-__version__ = "0.0.4"
+__version__ = "0.0.5"
 
 from .core import *
 from .pages import *
