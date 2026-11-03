@@ -50,21 +50,24 @@ def code_wrap(html:str,  # The highlighted block
 def page_body(
     header:str,       # Site brand, tools, and search trigger
     navigation:str,   # Site navigation as a nav element
-    content:str,      # Article HTML, including page actions
+    content:str,      # Article HTML
     side:str='',      # Right-hand panel: a table of contents or category filters
     side_label:str='On this page', # Heading for the right-hand panel
     footer:str='',    # Site footer HTML
-    custom:bool=False # Use the full-width custom layout
+    custom:bool=False, # Use the full-width custom layout
+    actions:str=''    # Page actions, such as the Markdown link, shown below the side panel
 ):
     "Assemble the page body with collapsible navigation and side panel"
-    if custom: navigation,side = '',''
+    if custom: navigation,side,actions = '','',''
     if navigation:
         navigation = f'<details class="site-nav" open><summary>Site navigation</summary>{navigation}</details>'
     if '<li' in side:
         tree = mdhtml2dom(side)
         tree.children[0].attrs['aria-label'] = side_label
-        side = f'<details class="page-side" open><summary>{side_label}</summary>{tree.to_html()}</details>'
+        side = f'<details open><summary>{side_label}</summary>{tree.to_html()}</details>'
     else: side = ''
+    if actions: actions = f'<div class="page-actions">{actions}</div>'
+    if side or actions: side = f'<aside class="page-side">{side}{actions}</aside>'
     layout = 'page-layout custom-layout' if custom else 'page-layout'
     main = f'<main class="{"custom" if custom else "prose"}">{content}</main>'
     return f'{header}<div class="{layout}">{navigation}{side}{main}</div>{footer}<pagefind-modal></pagefind-modal>'

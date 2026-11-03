@@ -27,9 +27,9 @@ body { max-width: none; margin: 0; padding: 0; }
     margin: auto; padding: 1.5rem;
 }
 .page-layout > main { min-width: 0; overflow-wrap: anywhere; }
-.page-layout > details { min-width: 0; border-bottom: 1px solid var(--oct-border); padding-bottom: 0.75rem; }
-.page-layout > details > summary { font-weight: 600; padding: 0.35rem 0; }
-.page-layout > details > nav { margin-top: 0.5rem; }
+.page-layout > :is(details, aside) { min-width: 0; border-bottom: 1px solid var(--oct-border); padding-bottom: 0.75rem; }
+:is(.page-layout, .page-side) > details > summary { font-weight: 600; padding: 0.35rem 0; }
+:is(.page-layout, .page-side) > details > nav { margin-top: 0.5rem; }
 .page-layout summary { cursor: pointer; }
 .custom-layout { max-width: none; padding: 0; }
 main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
@@ -73,7 +73,7 @@ main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
 .site-nav { font-size: 0.9rem; }
 .page-side { font-size: 0.85rem; line-height: 1.4; }
 .site-nav ul, .page-side :is(ul, ol) { list-style: none; margin: 0; padding-left: 1rem; }
-.site-nav > nav > ul, .page-side > nav > :is(ul, ol) { padding-left: 0; }
+.site-nav > nav > ul, .page-side > details > nav > :is(ul, ol) { padding-left: 0; }
 .site-nav a, .page-side a {
     display: block; padding: 0.35rem 0.5rem; color: inherit;
     text-decoration: none; overflow-wrap: anywhere;
@@ -85,7 +85,7 @@ main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
 .site-nav a[aria-current] { background: var(--oct-bg-subtle); border-radius: var(--oct-radius); }
 
 /* Page actions and footer */
-.page-markdown { display: block; width: fit-content; margin: 0 0 1rem; font-size: 0.85rem; text-align: left; }
+.page-side > details + .page-actions { border-top: 1px solid var(--oct-border); margin-top: 0.5rem; padding-top: 0.5rem; }
 footer.site { border-top: 1px solid var(--oct-border); padding: 1rem 1.5rem; opacity: 0.7; font-size: 0.9em; }
 
 /* Title block */
@@ -181,7 +181,7 @@ details.code-fold > .vm-code, details.code-fold > pre { margin: 0; }
     .page-layout:not(.custom-layout) > main { grid-column: 2; grid-row: 1; }
     .page-layout:not(.custom-layout) > .site-nav { grid-column: 1; }
     .page-layout:not(.custom-layout) > .page-side { grid-column: 3; }
-    .page-layout:not(.custom-layout) > details {
+    .page-layout:not(.custom-layout) > :is(details, aside) {
         grid-row: 1; position: sticky; top: 5rem; align-self: start;
         max-height: calc(100dvh - 6rem); overflow: auto; border-bottom: 0;
     }

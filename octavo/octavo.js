@@ -19,7 +19,7 @@ const setmode = () => document.querySelector('main').classList.toggle('prose-inv
 dark.addEventListener('change', setmode); setmode();
 
 const compact = matchMedia('(width <= 72rem)');
-const panels = document.querySelectorAll('.header-nav, .page-layout > details');
+const panels = document.querySelectorAll('.header-nav, .page-layout > details, .page-side > details');
 const setNavigation = () => panels.forEach(panel => {
     if (!compact.matches || !panel.contains(document.activeElement)) panel.open = !compact.matches;
 });

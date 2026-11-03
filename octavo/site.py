@@ -521,15 +521,13 @@ def build(self:Site,
         doc,lk = md2doc(text, math=o.math), self.linker(pg)
         custom = o.page_layout=='custom'
         rend = doc.to_html(link=lk, **kwargs)
-        content = ''
-        if not custom:
-            md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
-            content = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>' + doc.header(self.listing_href(pg))
-        content += str(rend)
+        md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
+        actions = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>'
+        content = ('' if custom else doc.header(self.listing_href(pg))) + str(rend)
         # `toc_depth` counts the page title's level, as Quarto does, and the table of contents starts below it
         if 'listing' in pg.meta: side,label = self.categories_nav(pg), 'Categories'
         else: side,label = (trim_toc(rend.toc, o.toc_depth-1) if o.toc else ''), 'On this page'
-        body = page_body(self.header(pg), self.navigation(pg), content, side, label, foot, custom)
+        body = page_body(self.header(pg), self.navigation(pg), content, side, label, foot, custom, actions=actions)
         if not self.discoverable(pg): body = body.replace('<main ', '<main data-pagefind-ignore="all" ', 1)
         csss = (L(css)+L(o.css)).unique()
         jss = (L(js)+L(o.js)).unique()
