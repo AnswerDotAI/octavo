@@ -27,6 +27,8 @@ octavo-preview = "octavo.cli:preview_site"
 octavo-migrate-quarto = "octavo.migrate:octavo_migrate_quarto"
 [project.entry-points.nbdev]
 octavo = "octavo._modidx:d"
+[project.entry-points.pyskills]
+octavo_migrate = "octavo.migrate"
 
 [tool.setuptools.dynamic]
 version = {attr = "octavo.__version__"}

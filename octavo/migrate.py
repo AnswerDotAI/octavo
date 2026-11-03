@@ -59,6 +59,7 @@ The command:
 - Converts Quarto conditional block markers.
 - Moves `subtitle`, or a legacy `summary`, to `description` when the page has no description.
 - Preserves notebook code cells and saved outputs.
+- Converts a notebook's raw frontmatter cell to Markdown, the only form Octavo reads.
 - Creates `octavo.yml` if it is missing. Existing Octavo configuration is left unchanged.
 - Copies an explicit Quarto output directory. If none is specified, it leaves `output` unset.
 - Converts explicit sidebar entries. If Quarto has no sidebar, it disables Octavo’s generated sidebar.
@@ -332,8 +333,7 @@ def source_frontmatter(p, source=None):
     "Frontmatter of a document or notebook, optionally using its already-read source"
     p = Path(p)
     if source is None: source = read_nb(p) if p.suffix=='.ipynb' else p.read_text()
-    if p.suffix=='.ipynb':
-        source = first(c.source for c in source.cells if c.cell_type in ('markdown','raw') and c.source.startswith('---')) or ''
+    if p.suffix=='.ipynb': source = c.source if (c:=first(source.cells)) and c.cell_type in ('raw','markdown') else ''
     return frontmatter(source)[0]
 
 def report_page_keys(
@@ -465,7 +465,11 @@ def migrate_quarto_source(path, procs, extra_keys=(), dest=None):
     report_quarto_controls(path, metadata)
     convert = partial(_convert_markdown, procs=procs, metadata=metadata, src=path)
     if path.suffix=='.ipynb':
-        changed = False
+        c = first(source.cells)
+        changed = c and c.cell_type=='raw' and c.source.startswith('---')
+        if changed:
+            c.cell_type = 'markdown'
+            print(f'{path}: converted raw frontmatter cell to Markdown')
         for i,c in enumerate(c for c in source.cells if c.cell_type=='markdown'):
             new = convert(c.source, loc=f' (Markdown cell {i+1})')
             if new != c.source: c.source,changed = new,True
