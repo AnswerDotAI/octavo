@@ -31,7 +31,7 @@ title: My project
 output: ../_site
 ```
 
-The output path is relative to `docs/`. The build replaces that directory; use a destination reserved for generated files.
+The output path is relative to `docs/`. Sources and output must be separate directories; neither may contain the other. The build replaces the output directory, so reserve it for generated files.
 
 In `docs/index.md`:
 
@@ -45,12 +45,23 @@ Read the [guide](guide.ipynb).
 
 Write the guide in `docs/guide.ipynb`. Links use source filenames. Octavo rewrites this link to `guide.html` for HTML output and retains `guide.md` for Markdown output.
 
-From the directory containing `docs/`, run the following Python code.
+From the directory containing `docs/`, build the site:
 
-```py
-from octavo.site import Site
-Site.from_dir('docs').build()
+```bash
+octavo-build docs
 ```
+
+To serve it locally and rebuild after edits:
+
+```bash
+octavo-preview docs
+```
+
+Both commands default to the current directory when the path is omitted. Preview opens a browser; refresh it after a rebuild. Use `octavo-preview --help` for server options.
+
+An explicit `--output preview` overrides the YAML destination and is relative to your working directory.
+
+Python callers can use `Site.from_dir('docs').build()` from `octavo.site`.
 
 Your site is saved in `_site/`:
 
@@ -62,3 +73,7 @@ guide.md
 pagefind/   # helpers
 _octavo/
 ```
+
+## Migrating from Quarto
+
+For `octavo-migrate-quarto`, read the [migration guide](https://AnswerDotAI.github.io/octavo/migrate.html).

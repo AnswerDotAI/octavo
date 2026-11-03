@@ -1,4 +1,4 @@
-const links = new Map([...document.querySelectorAll('.page-toc a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const links = new Map([...document.querySelectorAll('.page-side nav:not(.categories-nav) a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
 const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(a => a.removeAttribute('aria-current'));
@@ -19,7 +19,7 @@ const setmode = () => document.querySelector('main').classList.toggle('prose-inv
 dark.addEventListener('change', setmode); setmode();
 
 const compact = matchMedia('(width <= 72rem)');
-const panels = document.querySelectorAll('.header-nav, .page-layout > details');
+const panels = document.querySelectorAll('.header-nav, .page-layout > details, .page-side > details');
 const setNavigation = () => panels.forEach(panel => {
     if (!compact.matches || !panel.contains(document.activeElement)) panel.open = !compact.matches;
 });

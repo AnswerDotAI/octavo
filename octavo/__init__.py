@@ -2,6 +2,7 @@
 
 Modules:
 
+- `octavo.cli`: Build, preview and migrate sites from the command line
 - `octavo.core`: Convert notebook content and Markdown to HTML and GitHub-flavored Markdown
 - `octavo.migrate`: Convert Quarto sources and settings for Octavo
 - `octavo.pages`: Read source documents, metadata, and output destinations
