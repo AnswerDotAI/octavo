@@ -525,11 +525,11 @@ def build(self:Site,
         if not custom:
             md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
             content = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>' + doc.header(self.listing_href(pg))
-        if 'listing' in pg.meta: content += self.categories_nav(pg)
         content += str(rend)
         # `toc_depth` counts the page title's level, as Quarto does, and the table of contents starts below it
-        toc = trim_toc(rend.toc, o.toc_depth-1) if o.toc else ''
-        body = page_body(self.header(pg), self.navigation(pg), content, toc, foot, custom)
+        if 'listing' in pg.meta: side,label = self.categories_nav(pg), 'Categories'
+        else: side,label = (trim_toc(rend.toc, o.toc_depth-1) if o.toc else ''), 'On this page'
+        body = page_body(self.header(pg), self.navigation(pg), content, side, label, foot, custom)
         if not self.discoverable(pg): body = body.replace('<main ', '<main data-pagefind-ignore="all" ', 1)
         csss = (L(css)+L(o.css)).unique()
         jss = (L(js)+L(o.js)).unique()

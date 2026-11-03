@@ -1,4 +1,4 @@
-const links = new Map([...document.querySelectorAll('.page-toc a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
+const links = new Map([...document.querySelectorAll('.page-side nav:not(.categories-nav) a[href^="#"]')].map(a => [a.getAttribute('href').slice(1), a]));
 const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(a => a.removeAttribute('aria-current'));

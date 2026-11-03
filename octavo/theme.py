@@ -9,7 +9,7 @@ from octavo.core import md2doc
 from octavo.theme import code_wrap, page_body
 
 article = md2doc('# Welcome\n\nMy project documentation.').to_html(code_wrap=code_wrap)
-body = page_body(header='', navigation='', content=str(article), toc=article.toc)
+body = page_body(header='', navigation='', content=str(article), side=article.toc)
 ```
 
 page_body returns the HTML to put inside a page’s `<body>`. It does not create a complete HTML document or load stylesheets and scripts. `Site.build` handles that assembly; you normally don’t need to call these helpers yourself.
@@ -51,22 +51,23 @@ def page_body(
     header:str,       # Site brand, tools, and search trigger
     navigation:str,   # Site navigation as a nav element
     content:str,      # Article HTML, including page actions
-    toc:str='',       # Generated table of contents
+    side:str='',      # Right-hand panel: a table of contents or category filters
+    side_label:str='On this page', # Heading for the right-hand panel
     footer:str='',    # Site footer HTML
     custom:bool=False # Use the full-width custom layout
 ):
-    "Assemble the page body with collapsible navigation and table of contents"
-    if custom: navigation,toc = '',''
+    "Assemble the page body with collapsible navigation and side panel"
+    if custom: navigation,side = '',''
     if navigation:
         navigation = f'<details class="site-nav" open><summary>Site navigation</summary>{navigation}</details>'
-    if '<li' in toc:
-        tree = mdhtml2dom(toc)
-        tree.children[0].attrs['aria-label'] = 'On this page'
-        toc = f'<details class="page-toc" open><summary>On this page</summary>{tree.to_html()}</details>'
-    else: toc = ''
+    if '<li' in side:
+        tree = mdhtml2dom(side)
+        tree.children[0].attrs['aria-label'] = side_label
+        side = f'<details class="page-side" open><summary>{side_label}</summary>{tree.to_html()}</details>'
+    else: side = ''
     layout = 'page-layout custom-layout' if custom else 'page-layout'
     main = f'<main class="{"custom" if custom else "prose"}">{content}</main>'
-    return f'{header}<div class="{layout}">{navigation}{toc}{main}</div>{footer}<pagefind-modal></pagefind-modal>'
+    return f'{header}<div class="{layout}">{navigation}{side}{main}</div>{footer}<pagefind-modal></pagefind-modal>'
 
 # %% ../nbs/02_theme.ipynb #8b4dbc2c
 def head_tags(dest:str,     # Output page path relative to the site root
