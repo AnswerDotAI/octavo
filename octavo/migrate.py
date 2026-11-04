@@ -176,7 +176,9 @@ Inspect every converted `when-format` and `unless-format` block in both HTML and
 
 Markdown inside an HTML-only block is not converted to HTML. Convert the body manually where needed and use a raw `{=html}` block for the resulting HTML.
 
-Search for `{{<` and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages. For citations, mdhtml supports an inline `::: bibliography` block cited with `[@key]`. It does not read `.bib` files or the `bibliography` frontmatter key, and a bare `@key` stays literal text.
+Search for `{{<` and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages.
+
+**Citations.** Octavo does not read the `bibliography` frontmatter key. For each page that sets it, remove the key and add the works the page cites as a bibliography at the end of the page, keeping their citation keys. Follow mdhtml's documentation on citations and bibliographies. Rewrite any Quarto citations that mdhtml's syntax does not support. Warn me about changed pages so I can manually review.
 
 **Listings, drafts, and feeds**
 
