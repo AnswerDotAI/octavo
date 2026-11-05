@@ -22,7 +22,7 @@ Docs: https://AnswerDotAI.github.io/octavo/core.html.md"""
 
 # %% auto #0
 __all__ = ['msg2md', 'dlg2md', 'Doc', 'snake_keys', 'md2doc', 'fmt_date', 'author_name', 'authors', 'cat_hash', 'relink',
-           'Rendered', 'trim_toc']
+           'Rendered', 'first_image', 'trim_toc']
 
 # %% ../nbs/00_core.ipynb #1fdde558
 import re
@@ -195,6 +195,12 @@ def to_html(self:Doc, link=None, **kwargs):
     html = mdhtml2html(frag, toc=True, **kwargs)
     i = html.index(_TOCEND)+len(_TOCEND) if html.startswith('<nav') else 0
     return Rendered(html[i:], html[:i], self.warnings+list(html.warnings))
+
+# %% ../nbs/00_core.ipynb #2c318121
+def first_image(html:str):
+    "The first image source in article HTML, excluding embedded data URLs"
+    for el in _els(mdhtml2dom(html)):
+        if el.name=='img' and (src := el.attrs.get('src')) and not src.startswith('data:'): return src
 
 # %% ../nbs/00_core.ipynb #256ba803
 def _trim(el, depth):

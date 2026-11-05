@@ -339,6 +339,14 @@ def robots(self:Site):
     base = self.settings.get('site_url')
     return f'Sitemap: {base.rstrip("/")}/sitemap.xml\n' if base else ''
 
+# %% ../nbs/03_site.ipynb #b5f8ced9
+@patch
+def page_image(self:Site, page:Page):
+    "The page's explicit image, else its first non-embedded body image"
+    if img := page.meta.get('image'): return img
+    doc = md2doc(page.text, math=self.opts(page).math)
+    return first_image(doc.to_html().html)
+
 # %% ../nbs/03_site.ipynb #a9ede477
 def _rss_date(d):
     dt = datetime.fromisoformat(str(d))
@@ -419,7 +427,7 @@ def render_listing(self:Site, page:Page):
         if desc := p.meta.get('description'): parts.append(f'{desc}\n{{: .listing-description}}')
         if cats:
             parts.append(' '.join(f'[{t}](<{cat_hash(t)}>){{.listing-category}}' for t in cats) + '\n{: .listing-categories}')
-        if img := p.meta.get('image'): parts.append(f'![](<{_img_href(img, p.rel)}>)')
+        if img := self.page_image(p): parts.append(f'![](<{_img_href(img, p.rel)}>)')
         body = '\n\n'.join(parts)
         return f'::: {{.listing-card data-categories="{cat_data}"}}\n{body}\n:::'
 
@@ -443,9 +451,11 @@ def _img_url(img, base, rel='index.md'):
     if base: return base.rstrip('/') + _img_href(str(img), rel)
 
 @patch
-def meta_tags(self:Site,
-              page:Page,  # Page whose `<head>` the tags go in
-              title:str): # The page's browser title
+def meta_tags(
+    self:Site,
+    page:Page,       # Page whose `<head>` the tags go in
+    title:str,       # The page's browser title
+):
     "Description, Open Graph and Twitter card `<meta>` tags for `page`"
     s,desc = self.settings,page.meta.get('description')
     base = s.get('site_url')
@@ -455,6 +465,7 @@ def meta_tags(self:Site,
         if not (site or own): continue
         cfg,own = (o if isinstance(o, dict) else {} for o in (site,own))
         img = _img_url(own.get('image', page.meta.get('image')), base, page.rel)
+        if not img and not cfg.get('image'): img = _img_url(self.page_image(page), base, page.rel)
         # A page's image replaces the site's image settings, whose alt text and size describe the site's image
         if img: cfg = {k:v for k,v in cfg.items() if not k.startswith('image')} | dict(image=img, image_alt=page.meta.get('image_alt'))
         else: cfg = cfg | dict(image=_img_url(cfg.get('image'), base))

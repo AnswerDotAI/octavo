@@ -188,7 +188,7 @@ Listing pages show category filters in place of a table of contents and ignore `
 
 Verify that output files contain only pages approved for publication. Unlinked drafts must remain accessible through their HTML, Markdown, and alias URLs but absent from generated navigation, listings, category counts, sitemap, site search, and feeds. Check authored links separately: Octavo leaves links to drafts in page content unchanged. Verify that excluded files are absent.
 
-Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url` and explicit page images. Do not assume Octavo selects the first image in the page body.
+Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url`. Listing thumbnails use each page's `image`, falling back to its first non-embedded body image. Social previews use the same fallback when no page or site preview image is configured. Set a page's `image` explicitly when its thumbnail and preview should use a different image.
 
 **Scripts and maths**
 
