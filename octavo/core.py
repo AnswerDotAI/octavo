@@ -25,13 +25,14 @@ __all__ = ['msg2md', 'dlg2md', 'Doc', 'snake_keys', 'md2doc', 'fmt_date', 'autho
            'Rendered', 'first_image', 'trim_toc']
 
 # %% ../nbs/00_core.ipynb #1fdde558
-import re
+import re, itertools
 from html import escape as html_escape
 from datetime import date
 from fastcore.xml import ft, to_xml
 from urllib.parse import quote
 from fastcore.utils import *
 from fastcore.nbio import *
+from fastcore.ansi import strip_ansi
 from aidialog.dialog import render_md, scode, snote
 from aihist import msg2md as _msg2md
 from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2dom, rewrite
@@ -46,6 +47,22 @@ def _code_info(m, lang):
         v = html_escape(v).replace('\\', '&#92;').replace('\n', '&#10;').replace('\r', '&#13;')
         attrs.append(f'data-{k}="{v}"')
     return lang + (' {' + ' '.join(attrs) + '}' if attrs else '')
+
+def _asis_part(out):
+    mime, data = preferred_msg_out(out, html1st=False, include_imgs=True)
+    if mime == 'text/plain': return strip_ansi(join_out(data))
+    res = render_md([out], html1st=False)
+    # The HTML page leaves out `{=md}` blocks and the Markdown copy leaves out `{=html}` blocks
+    if mime == 'text/html' and (txt := out['data'].get('text/plain')): res += '\n\n' + fenced(strip_ansi(join_out(txt)).rstrip('\n'), '{=md}')
+    return res
+
+def _asis_md(outputs):
+    if not isinstance(outputs, (list, tuple)) or (outputs and not isinstance(outputs[0], dict)): return ''
+    parts = []
+    for stream, run in itertools.groupby(outputs, lambda o: o.get('name')):
+        if stream: parts.append(render_text(list(run)))
+        else: parts.extend(map(_asis_part, run))
+    return '\n\n'.join(p.rstrip('\n') for p in parts if p)
 
 def msg2md(m,              # The message to render
            lang='python'): # Language for the code fence
@@ -62,7 +79,7 @@ def msg2md(m,              # The message to render
     # Read publishing options from the original message, not the cleaned source.
     parts = [] if m.directive('echo')=='false' or not c.source.strip() else [fenced(c.source, _code_info(m, lang))]
     if m.directive('output')!='false':
-        rf,wrap = (render_text, noop) if m.directive('output')=='asis' else (render_md, partial(fenced, info=' output', ch=':'))
+        rf,wrap = (_asis_md, noop) if m.directive('output')=='asis' else (render_md, partial(fenced, info=' output', ch=':'))
         if outs:=rf(m.output or []): parts.append(wrap(outs))
     return '\n\n'.join(parts) or None
 
