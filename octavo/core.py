@@ -146,7 +146,7 @@ def header(
         return f'<a class="title-category" href="{html_escape(listing+cat_hash(c))}">{html_escape(c)}</a>'
     res = f'<h1>{html_escape(str(t))}</h1>'
     if cats := ''.join(cat(c) for c in L(m.get('categories')).map(str)): res += f'<p class="title-categories">{cats}</p>'
-    if d := m.get('description'): res += f'<p class="description">{html_escape(str(d))}</p>'
+    if d := m.get('description'): res += str(mdhtml2html(md2mdhtml(f'{d}\n{{: .description}}'), auto_ids=False)).strip()
     fields = []
     if a := authors(m, links=True): fields.append(('Authors' if len(listify(m['author']))>1 else 'Author', a))
     if d := m.get('date'):
