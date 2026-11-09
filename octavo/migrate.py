@@ -188,7 +188,7 @@ Listing pages show category filters in place of a table of contents and ignore `
 
 Verify that output files contain only pages approved for publication. Unlinked drafts must remain accessible through their HTML, Markdown, and alias URLs but absent from generated navigation, listings, category counts, sitemap, site search, and feeds. Check authored links separately: Octavo leaves links to drafts in page content unchanged. Verify that excluded files are absent.
 
-Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url`. Listing thumbnails use each page's `image`, falling back to its first non-embedded body image. Social previews use the same fallback when no page or site preview image is configured. Set a page's `image` explicitly when its thumbnail and preview should use a different image.
+Compare RSS entries and whether they contain full or partial articles. Test social previews using the public `site-url`. Listing thumbnails use each page's `image`, falling back to its first non-embedded body image. Social previews use the same fallback when no page or site preview image is configured. Set a page's `image` explicitly when its thumbnail and preview should use a different image. For a listing page without its own image, Quarto uses the first card thumbnail whose filename contains `preview`, `feature`, `cover` or `thumbnail` as the preview image. Octavo never takes previews from card thumbnails. Compare the migrated homepage's `og:image` with the live site's. To keep the live site's image, set `image` in `octavo.yml` to its path from the source root, such as `image: posts/flying-thumbnail.png`.
 
 **Scripts and maths**
 
@@ -430,7 +430,7 @@ def quarto_sidebar(sb, path):
     return {'sidebar-links': links} if links else {}
 
 # %% ../nbs/04_migrate.ipynb #63dd2d1a
-_WEBSITE_KEYS = ('title', 'site-url', 'favicon', 'description', 'open-graph', 'twitter-card')
+_WEBSITE_KEYS = ('title', 'site-url', 'favicon', 'description', 'open-graph', 'twitter-card', 'image')
 _HTML_KEYS = ('toc', 'toc-depth')
 
 def read_quarto_config(path):

@@ -505,7 +505,7 @@ def meta_tags(
         if not img and not cfg.get('image'): img = self._img_url(self.page_image(page), page.rel)
         # A page's image replaces the site's image settings, whose alt text and size describe the site's image
         if img: cfg = {k:v for k,v in cfg.items() if not k.startswith('image')} | dict(image=img, image_alt=page.meta.get('image_alt'))
-        else: cfg = cfg | dict(image=self._img_url(cfg.get('image')))
+        else: cfg = cfg | dict(image=self._img_url(cfg.get('image') or s.get('image')))
         cfg |= {k:v for k,v in own.items() if k!='image'}
         vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg['image'])
         vals |= {tag:cfg.get(k) for k,tag in extra.items()}
@@ -519,7 +519,7 @@ BLOCK_KEYS = dict(open_graph={'title', 'description', 'image', 'site_name', *_SO
                   twitter_card={'title', 'description', 'image', 'card_style', *_SOCIAL['twitter_card'][2]},
                   listing={'contents', 'type', 'sort', 'feed'})
 SITE_KEYS = {*DEFAULTS, 'open_graph', 'twitter_card', 'title', 'description', 'site_url', 'favicon', 'footer', 'output', 'exclude',
-    'nav_links', 'sidebar_links', 'tools', 'draft_mode'}
+    'nav_links', 'sidebar_links', 'tools', 'draft_mode', 'image'}
 PAGE_KEYS = {*DEFAULTS, *BLOCK_KEYS, 'title', 'description', 'image', 'image_alt', 'order', 'date', 'author', 'categories', 'aliases', 'draft'}
 
 def unknown_keys(settings:dict, # Settings with underscore keys, as `snake_keys` returns them
