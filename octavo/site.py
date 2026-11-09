@@ -33,7 +33,7 @@ __all__ = ['DEFAULTS', 'DOC_EXTS', 'BLOCK_KEYS', 'SITE_KEYS', 'PAGE_KEYS', 'Site
 # %% ../nbs/03_site.ipynb #3e5dc2d7
 import os, shutil, warnings, yaml
 from html import escape, unescape
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from fastcore.utils import *
 from fastcore.aio import run_sync
 from fastcore.xml import FT, ft, to_xml
@@ -323,21 +323,21 @@ def redirect_html(src:str, dst:str):
 
 
 # %% ../nbs/03_site.ipynb #d2eedecf
-def _loc(base, dest): return f'  <url><loc>{base.rstrip("/")}/{dest}</loc></url>'
+@patch
+def abs_url(self:Site, dest:str): return f'{self.settings.site_url.rstrip("/")}/{dest}'
 
 @patch
 def sitemap(self:Site):
     "Return sitemap XML, or an empty string when `site_url` is unset"
-    base = self.settings.get('site_url')
-    if not base: return ''
-    locs = '\n'.join(_loc(base, o.dest) for o in self.discoverable_pages)
+    if not self.settings.get('site_url'): return ''
+    locs = '\n'.join(f'  <url><loc>{self.abs_url(o.dest)}</loc></url>' for o in self.discoverable_pages)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{locs}\n</urlset>\n'
 
 @patch
 def robots(self:Site):
     "Return `robots.txt` text naming the sitemap, or an empty string when `site_url` is unset"
-    base = self.settings.get('site_url')
-    return f'Sitemap: {base.rstrip("/")}/sitemap.xml\n' if base else ''
+    return f'Sitemap: {self.abs_url("sitemap.xml")}\n' if self.settings.get('site_url') else ''
+
 
 # %% ../nbs/03_site.ipynb #b5f8ced9
 @patch
@@ -352,13 +352,6 @@ def _rss_date(d):
     dt = datetime.fromisoformat(str(d))
     if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)
     return format_datetime(dt.astimezone(timezone.utc), usegmt=True)
-
-def _rss_item(base:str, p:Page):
-    dt = FT('pubDate', (_rss_date(p.meta['date']),)) if p.meta.get('date') else None
-    desc = ft('description', p.meta['description']) if 'description' in p.meta else None
-    by = ft('author', author) if (author := authors(p.meta)) else None
-    url = f'{base.rstrip("/")}/{p.dest}'
-    return ft('item', ft('title', p.title), ft('link', url), ft('guid', url), dt, desc, by)
 
 def _img_href(img:str, rel:str):
     "Image path `img` from the source document at `rel`, made relative to the site root unless it is a URL or already rooted"
@@ -381,18 +374,6 @@ def listing_href(self:Site, page:Page):
     "URL from `page` to the first listing that includes it, or None"
     lst = first(self.pages, lambda o: 'listing' in o.meta and page in self.listing_pages(o))
     return relhref(page.dest, lst.dest) if lst else None
-
-@patch
-def rss_feed(self:Site, page:Page):
-    "RSS 2.0 feed XML for a listing `page`"
-    base = self.settings.get('site_url')
-    if not base: return ''
-    items = self.listing_pages(page, sort='date desc')
-    title = page.title or self.settings.get('title', 'Blog')
-    link = f'{base.rstrip("/")}/{page.dest}'
-    channel = ft('channel', ft('title', title), ft('link', link), ft('description', title),
-                 *[_rss_item(base, p) for p in items])
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + to_xml(ft('rss', channel, version='2.0'), indent=False)
 
 @patch
 def categories_nav(self:Site, page:Page):
@@ -433,6 +414,62 @@ def render_listing(self:Site, page:Page):
 
     return '\n\n'.join(_card(p) for p in items) + '\n'
 
+# %% ../nbs/03_site.ipynb #93b77e02
+@patch
+def feed_cfg(self:Site, page:Page):
+    "Feed settings of listing `page`, with Quarto's defaults for those it doesn't set"
+    s,own = self.settings,(page.meta.get('listing') or {}).get('feed')
+    res = dict(items=20, type='full', title=s.get('title') or page.title) | (own if isinstance(own, dict) else {})
+    return dict(description=page.meta.get('description') or s.get('description') or res['title']) | res
+
+
+# %% ../nbs/03_site.ipynb #29ffa378
+@patch
+def feed_dest(self:Site, page:Page):
+    "Where the feed of listing `page` is written, relative to the site root"
+    return str(Path(page.dest).parent/'index.xml')
+
+@patch
+def feed_link(self:Site, page:Page):
+    "The `<link>` tag for the feed of `page`, or '' if it has none"
+    if not ((page.meta.get('listing') or {}).get('feed') and self.settings.get('site_url')): return ''
+    title,href = self.feed_cfg(page)['title'],relhref(page.dest, self.feed_dest(page))
+    return f'<link rel="alternate" type="application/rss+xml" title="{escape(title)}" href="{escape(href)}">'
+
+# %% ../nbs/03_site.ipynb #0ba3d53e
+@patch
+def feed_html(self:Site, page:Page):
+    "The article HTML of `page` for feed readers, with absolute link and image addresses"
+    lk,url = self.linker(page),self.abs_url(page.dest)
+    return md2doc(page.text, math=self.opts(page).math).to_html(link=lambda a: urljoin(url, lk(a) or a)).html.strip()
+
+@patch
+def _rss_item(self:Site, p:Page, typ:str):
+    url,desc = self.abs_url(p.dest),p.meta.get('description')
+    if typ=='full' or (typ=='partial' and not desc):
+        html = self.feed_html(p)
+        if typ=='partial': html = (m := re.search(r'<p[ >].*?</p>', html, re.S)) and m[0]
+        desc = html or desc
+    return ft('item', ft('title', p.title), *[ft('dc:creator', author_name(a)) for a in listify(p.meta.get('author'))],
+              ft('link', url), ft('description', desc) if desc else None,
+              *[ft('category', c) for c in listify(p.meta.get('categories'))],
+              ft('guid', url), FT('pubDate', (_rss_date(p.meta['date']),)) if p.meta.get('date') else None)
+
+# %% ../nbs/03_site.ipynb #d95cead2
+_RSS_NS = {'xmlns:dc': 'http://purl.org/dc/elements/1.1/', 'xmlns:atom': 'http://www.w3.org/2005/Atom'}
+
+@patch
+def rss_feed(self:Site, page:Page):
+    "RSS 2.0 feed XML for a listing `page`, or '' if the site has no `site-url`"
+    if not self.settings.get('site_url'): return ''
+    cfg = self.feed_cfg(page)
+    items = self.listing_pages(page, sort='date desc')[:cfg['items']]
+    channel = ft('channel', ft('title', cfg['title']), ft('link', self.abs_url(page.dest)),
+                 ft('atom:link', href=self.abs_url(self.feed_dest(page)), rel='self', type='application/rss+xml'),
+                 ft('description', cfg['description']), ft('language', cfg['language']) if cfg.get('language') else None,
+                 *[self._rss_item(p, cfg['type']) for p in items])
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + to_xml(ft('rss', channel, version='2.0', **_RSS_NS), indent=False)
+
 # %% ../nbs/03_site.ipynb #2a82b051
 def _plain(md):
     "The text of Markdown `md`, without its formatting"
@@ -445,10 +482,11 @@ _SOCIAL = {'open_graph': ('property', 'og', dict(image_alt='image:alt', image_wi
            'twitter_card': ('name', 'twitter', dict(image_alt='image:alt', image_width='image-width', image_height='image-height',
                                                    creator='creator', site='site'))}
 
-def _img_url(img, base, rel='index.md'):
-    "Absolute URL of image `img`, a path from the source document at `rel`, on the site at `base`; None if neither gives a URL"
+@patch
+def _img_url(self:Site, img, rel='index.md'):
+    "Absolute URL of image `img`, a path from the source document at `rel`; None if neither `img` nor `site-url` gives a URL"
     if not img or '://' in str(img): return img
-    if base: return base.rstrip('/') + _img_href(str(img), rel)
+    if self.settings.get('site_url'): return self.abs_url(_img_href(str(img), rel).lstrip('/'))
 
 @patch
 def meta_tags(
@@ -458,17 +496,16 @@ def meta_tags(
 ):
     "Description, Open Graph and Twitter card `<meta>` tags for `page`"
     s,desc = self.settings,page.meta.get('description')
-    base = s.get('site_url')
     res = [_meta('name', 'description', _plain(desc))] if desc else []
     for key,(attr,pre,extra) in _SOCIAL.items():
         site,own = s.get(key),page.meta.get(key)
         if not (site or own): continue
         cfg,own = (o if isinstance(o, dict) else {} for o in (site,own))
-        img = _img_url(own.get('image', page.meta.get('image')), base, page.rel)
-        if not img and not cfg.get('image'): img = _img_url(self.page_image(page), base, page.rel)
+        img = self._img_url(own.get('image', page.meta.get('image')), page.rel)
+        if not img and not cfg.get('image'): img = self._img_url(self.page_image(page), page.rel)
         # A page's image replaces the site's image settings, whose alt text and size describe the site's image
         if img: cfg = {k:v for k,v in cfg.items() if not k.startswith('image')} | dict(image=img, image_alt=page.meta.get('image_alt'))
-        else: cfg = cfg | dict(image=_img_url(cfg.get('image'), base))
+        else: cfg = cfg | dict(image=self._img_url(cfg.get('image')))
         cfg |= {k:v for k,v in own.items() if k!='image'}
         vals = dict(title=cfg.get('title', title), description=cfg.get('description', desc or s.get('description')), image=cfg['image'])
         vals |= {tag:cfg.get(k) for k,tag in extra.items()}
@@ -543,11 +580,11 @@ def build(self:Site,
         csss = (L(css)+L(o.css)).unique()
         jss = (L(js)+L(o.js)).unique()
         t = o.pagetitle or (f'{pg.title} - {self.settings.title}' if self.settings.get('title') else pg.title)
-        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + list(head)
+        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + list(filter(None, [self.feed_link(pg)])) + list(head)
         (out/pg.dest).mk_write(html_page(body, title=t, head=tags))
         (out/pg.dest).with_suffix('.md').mk_write(doc.to_gfm(link=self.linker(pg, 'md')))
         if (feed_cfg := pg.meta.get('listing')) and feed_cfg.get('feed') and (xml := self.rss_feed(pg)):
-            (out/Path(pg.dest).parent/'index.xml').mk_write(xml)
+            (out/self.feed_dest(pg)).mk_write(xml)
         if lk.missing: miss[pg.dest] = lk.missing
     for a,d in self.redirects.items(): (out/a).mk_write(redirect_html(a, d))
     for a,text in ASSETS.items(): (out/a).mk_write(text)
