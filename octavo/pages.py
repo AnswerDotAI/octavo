@@ -29,7 +29,7 @@ from fnmatch import fnmatch
 from fastcore.utils import *
 from fastcore.nbio import read_nb,nb2str
 from aidialog.ipynb import reads_ipynb
-from .core import dlg2md, snake_keys
+from .core import dlg2md, snake_keys, dashes
 from mdhtml.fill import instantiate
 
 # %% ../nbs/01_pages.ipynb #e1d3e136
@@ -54,10 +54,10 @@ class Page:
         return str(Path(self.rel).parent/(self.nm+'.html'))
     @property
     def title(self):
-        "Frontmatter `title`, else the text of a leading level-1 heading, else the output name"
-        if t := self.meta.get('title'): return t
+        "Frontmatter `title`, else the text of a leading level-1 heading, each with `dashes` applied, else the output name"
+        if t := self.meta.get('title'): return dashes(str(t))
         m = _re_h1.match(frontmatter(self.text)[1])
-        return m[1] if m else self.nm
+        return dashes(m[1]) if m else self.nm
     @property
     def order(self): return self.meta.get('order')
     @property
