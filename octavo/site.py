@@ -303,7 +303,7 @@ def linker(self:Site,
 # %% ../nbs/03_site.ipynb #c34437a1
 def alias_path(a:str):
     "The file an alias `a` names, relative to the site root"
-    a = a.strip('/')
+    a = a.lstrip('/')
     if not a: return 'index.html'
     return a+'index.html' if a.endswith('/') else (a if Path(a).suffix else a+'.html')
 
