@@ -22,7 +22,7 @@ Docs: https://AnswerDotAI.github.io/octavo/core.html.md"""
 
 # %% auto #0
 __all__ = ['msg2md', 'dlg2md', 'Doc', 'snake_keys', 'md2doc', 'fmt_date', 'author_name', 'authors', 'cat_hash', 'dashes',
-           'relink', 'Rendered', 'first_image', 'trim_toc']
+           'relink', 'Rendered', 'first_image', 'excerpt', 'trim_toc']
 
 # %% ../nbs/00_core.ipynb #1fdde558
 import re, itertools
@@ -35,8 +35,8 @@ from fastcore.nbio import *
 from fastcore.ansi import strip_ansi
 from aidialog.dialog import render_md, scode, snote
 from aihist import msg2md as _msg2md
-from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2dom, rewrite, replacements, DASHES
-from fast5ever import Element
+from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2md, mdhtml2dom, rewrite, replacements, DASHES
+from fast5ever import Element, Text
 
 # %% ../nbs/00_core.ipynb #d8fb9b68
 def _code_info(m, lang):
@@ -248,6 +248,27 @@ def first_image(html:str):
     "The first image source in article HTML, excluding embedded data URLs"
     for el in _els(mdhtml2dom(html)):
         if el.name=='img' and (src := el.attrs.get('src')) and not src.startswith('data:'): return src
+
+# %% ../nbs/00_core.ipynb #bdbf8556
+def _keep_text(el, n):
+    "Cut `el` at a word after about `n` characters of text, and return how many of the `n` are left"
+    for c in list(el.children):
+        if n <= 0: c.detach()
+        elif isinstance(c, Element): n = _keep_text(c, n)
+        else:
+            t = re.sub(r'\s+', ' ', c.text)
+            if len(t) > n: c.replace(Text(t[:n].rsplit(' ', 1)[0] + '…'))
+            n -= len(t)
+    return n
+
+def excerpt(frag:str, # A document as MDHTML
+            n=175):   # Number of text characters to keep, about
+    "The start of the first paragraph in `frag` as Markdown, without links"
+    p = first(_els(mdhtml2dom(frag)), lambda o: o.name=='p')
+    if p is None: return ''
+    for a in [o for o in _els(p) if o.name=='a']: a.unwrap()
+    _keep_text(p, n)
+    return mdhtml2md(p.to_html()).strip()
 
 # %% ../nbs/00_core.ipynb #256ba803
 def _trim(el, depth):
