@@ -68,6 +68,10 @@ It does not merge profiles or included configuration files, port render scripts,
 
 Save the migration command’s output and review the changed files. Filename replacements also affect examples and prose, not just links. Check that those edits still make sense.
 
+**Callout titles.** Octavo ignores `title="..."` on a callout. Write the title as a heading on the callout’s first line.
+
+**Figure numbers.** Octavo numbers every captioned figure. Remove numbers typed into captions, such as `Fig 1.`
+
 ### 4. Resolve execution, publication, and configuration before building
 
 Investigate each `REVIEW` message from the migration command.
@@ -79,6 +83,8 @@ Inspect Python fences, notebooks, and the `execute`, `eval`, `freeze`, and cache
 Octavo executes Markdown `{python}` blocks during builds. It displays their output rather than their source.
 
 The migrator changes Python fences with an explicit document or cell `eval: false` into display-only `python` fences. It does not resolve inherited settings or reproduce frozen results.
+
+The migrator does not remove the `#|` lines from a fence it converts, and Octavo shows them as code. Remove each `#|` line from those fences. For a block that had `code-fold`, write the fold in the fence's info string, after the language: `python {data-code-fold="true" data-code-summary="Show the code"}`. `data-code-fold="show"` starts the panel open. After building, search the rendered pages for `#|`.
 
 Octavo does not support Quarto’s `freeze` setting. For pages using `freeze`, identify which published results would need to be preserved and propose how to retain them. Review each `REVIEW execution` message. Before building, identify which Python blocks Octavo will run and ask me to approve running them.
 
@@ -167,6 +173,8 @@ Prefer a small stylesheet using Octavo’s header and prose variables. Inspect t
 Octavo has no Bootstrap or Quarto compatibility layer. Replace markup that depends on them with site-specific classes and CSS rather than loading the old stylesheet wholesale.
 
 Quarto’s `article` and `full` layouts, `.column-page`, and `.column-screen-inset-right` need manual replacements. Use `page-layout: custom` for hand-built pages where appropriate.
+
+Octavo keeps Quarto’s `fig-align` on the image without applying it. Centre those images with `img[fig-align="center"] { display: block; margin-inline: auto; }`.
 
 Compare wide content, columns, tables, callouts, collapsible blocks, title areas, light and dark themes, and mobile layouts. Check table-of-contents depth on ordinary and custom pages.
 
