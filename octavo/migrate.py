@@ -70,6 +70,8 @@ Save the migration command’s output and review the changed files. Filename rep
 
 **Callout titles.** Octavo ignores `title="..."` on a callout. Write the title as a heading on the callout’s first line.
 
+**Figure numbers.** Octavo numbers every captioned figure. Remove numbers typed into captions, such as `Fig 1.`
+
 ### 4. Resolve execution, publication, and configuration before building
 
 Investigate each `REVIEW` message from the migration command.
@@ -171,6 +173,8 @@ Prefer a small stylesheet using Octavo’s header and prose variables. Inspect t
 Octavo has no Bootstrap or Quarto compatibility layer. Replace markup that depends on them with site-specific classes and CSS rather than loading the old stylesheet wholesale.
 
 Quarto’s `article` and `full` layouts, `.column-page`, and `.column-screen-inset-right` need manual replacements. Use `page-layout: custom` for hand-built pages where appropriate.
+
+Octavo keeps Quarto’s `fig-align` on the image without applying it. Centre those images with `img[fig-align="center"] { display: block; margin-inline: auto; }`.
 
 Compare wide content, columns, tables, callouts, collapsible blocks, title areas, light and dark themes, and mobile layouts. Check table-of-contents depth on ordinary and custom pages.
 
