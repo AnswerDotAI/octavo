@@ -143,7 +143,7 @@ details.code-fold > .vm-code, details.code-fold > pre { margin: 0; }
 .panel-tabset > .tab-buttons > button:focus-visible { outline: 2px solid var(--oct-primary); outline-offset: -2px; }
 .panel-tabset > .tab-panel > .tab-title { display: none; }
 
-/* Margin notes (Quarto's `.column-margin`): an aside in the text, moved beside it on wide screens */
+/* Margin notes (Quarto's `.column-margin`): an aside in the text, moved beside the block before it on wide screens */
 main .column-margin { margin: 1rem 0; padding-left: 0.75rem; border-left: 2px solid var(--oct-border); font-size: 0.85rem; line-height: 1.45; }
 main .column-margin > :first-child { margin-top: 0; }
 main .column-margin > :last-child { margin-bottom: 0; }
@@ -191,11 +191,12 @@ main .column-margin > :last-child { margin-bottom: 0; }
         grid-row: 1; position: sticky; top: 5rem; align-self: start;
         max-height: calc(100dvh - 6rem); overflow: auto; border-bottom: 0;
     }
-    /* Margin notes sit in the right-hand column, level with their place in the text; the side panel covers them as they scroll past */
-    .page-layout:not(.custom-layout) > main > .column-margin {
-        float: right; clear: right; box-sizing: border-box; width: var(--oct-toc-width);
-        margin: 0 calc(-1 * (var(--oct-toc-width) + var(--oct-gap))) 1rem 0; padding: 0; border: 0;
+    /* Each group of margin notes sits in the right-hand column, level with the top of the block before it; the side panel covers them as they scroll past */
+    .page-layout:not(.custom-layout) > main > .margin-group { position: relative; }
+    .page-layout:not(.custom-layout) > main > .margin-group > .margin-notes {
+        position: absolute; top: 0; left: calc(100% + var(--oct-gap)); width: var(--oct-toc-width);
     }
+    .page-layout:not(.custom-layout) > main > .margin-group > .margin-notes > .column-margin { margin: 0 0 1rem; padding: 0; border: 0; }
 }
 
 @media (any-pointer: coarse) {

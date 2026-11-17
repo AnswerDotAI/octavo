@@ -27,7 +27,7 @@ compact.addEventListener('change', setNavigation);
 setNavigation();
 
 // On wide screens the side panel folds to its heading while a margin note passes the height it takes up when open
-const notes = document.querySelectorAll('.page-layout:not(.custom-layout) > main > .column-margin');
+const notes = document.querySelectorAll('.page-layout:not(.custom-layout) > main > .margin-group > .margin-notes');
 const side = document.querySelector('.page-side'), sidePanel = side?.querySelector(':scope > details');
 let openHeight = 0, noteUnder;
 const yieldToNotes = () => {
