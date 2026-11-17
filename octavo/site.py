@@ -444,9 +444,13 @@ def feed_html(self:Site, page:Page):
     lk,url = self.linker(page),self.abs_url(page.dest)
     return md2doc(page.text, math=self.opts(page).math).to_html(link=lambda a: urljoin(url, lk(a) or a)).html.strip()
 
+def _folder_url(dest):
+    "Site-relative address `dest` without a final `index.html`, so a folder's index page gets the folder's address"
+    return re.sub(r'(^|/)index\.html$', r'\1', dest)
+
 @patch
 def _rss_item(self:Site, p:Page, typ:str):
-    url,desc = self.abs_url(p.dest),p.meta.get('description')
+    url,desc = self.abs_url(_folder_url(p.dest)),p.meta.get('description')
     if typ=='full' or (typ=='partial' and not desc):
         html = self.feed_html(p)
         if typ=='partial': html = (m := re.search(r'<p[ >].*?</p>', html, re.S)) and m[0]
@@ -465,7 +469,7 @@ def rss_feed(self:Site, page:Page):
     if not self.settings.get('site_url'): return ''
     cfg = self.feed_cfg(page)
     items = self.listing_pages(page, sort='date desc')[:cfg['items']]
-    channel = ft('channel', ft('title', cfg['title']), ft('link', self.abs_url(page.dest)),
+    channel = ft('channel', ft('title', cfg['title']), ft('link', self.abs_url(_folder_url(page.dest))),
                  ft('atom:link', href=self.abs_url(self.feed_dest(page)), rel='self', type='application/rss+xml'),
                  ft('description', cfg['description']), ft('language', cfg['language']) if cfg.get('language') else None,
                  *[self._rss_item(p, cfg['type']) for p in items])
