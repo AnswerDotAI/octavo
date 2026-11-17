@@ -68,6 +68,8 @@ It does not merge profiles or included configuration files, port render scripts,
 
 Save the migration command’s output and review the changed files. Filename replacements also affect examples and prose, not just links. Check that those edits still make sense.
 
+**Callout titles.** Octavo ignores `title="..."` on a callout. Write the title as a heading on the callout’s first line.
+
 ### 4. Resolve execution, publication, and configuration before building
 
 Investigate each `REVIEW` message from the migration command.
