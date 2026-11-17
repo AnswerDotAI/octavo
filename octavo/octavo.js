@@ -26,6 +26,24 @@ const setNavigation = () => panels.forEach(panel => {
 compact.addEventListener('change', setNavigation);
 setNavigation();
 
+// On wide screens the side panel folds to its heading while a margin note passes the height it takes up when open
+const notes = document.querySelectorAll('.page-layout:not(.custom-layout) > main > .column-margin');
+const side = document.querySelector('.page-side'), sidePanel = side?.querySelector(':scope > details');
+let openHeight = 0, noteUnder;
+const yieldToNotes = () => {
+    if (compact.matches) return;
+    const box = side.getBoundingClientRect();
+    if (sidePanel.open) openHeight = box.height;
+    const under = [...notes].some(n => { const r = n.getBoundingClientRect(); return r.bottom > box.top && r.top < box.top + openHeight; });
+    if (under !== noteUnder) sidePanel.open = !(noteUnder = under);
+};
+if (notes.length && sidePanel) {
+    addEventListener('scroll', yieldToNotes, {passive: true});
+    addEventListener('resize', yieldToNotes);
+    compact.addEventListener('change', () => { noteUnder = undefined; yieldToNotes(); }); // after `setNavigation` reopens the panel
+    yieldToNotes();
+}
+
 const filterCategories = () => {
     const raw = (location.hash || '').match(/^#category=(.*)$/);
     const cat = raw ? decodeURIComponent(raw[1]).trim().toLowerCase() : '';
