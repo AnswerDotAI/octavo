@@ -394,9 +394,10 @@ def render_listing(self:Site, page:Page):
     cfg = page.meta.get('listing') or {}
     items = self.listing_pages(page)
     def _link(p): return f'[{p.title}](</{p.dest}>)'
+    def _desc(p): return p.meta.get('description') or excerpt(md2doc(p.text, math=self.opts(p).math).frag, cfg.get('max_description_length', 175))
     if cfg.get('type') == 'table':
         def _cell(s): return ' '.join(str(s).splitlines()).replace('|', r'\|')
-        rows = '\n'.join(f'| {_cell(_link(p))} | {_cell(p.meta.get("description", ""))} |' for p in items)
+        rows = '\n'.join(f'| {_cell(_link(p))} | {_cell(_desc(p))} |' for p in items)
         return f'::: {{.listing-table}}\n| Title | Description |\n| --- | --- |\n{rows}\n:::\n'
 
     def _card(p):
@@ -405,7 +406,7 @@ def render_listing(self:Site, page:Page):
         parts = [f'## {_link(p)}']
         byline = ' · '.join(filter(None, [fmt_date(p.meta.get('date')), authors(p.meta, links=True)]))
         if byline: parts.append(f'{byline}\n{{: .listing-meta}}')
-        if desc := p.meta.get('description'): parts.append(f'{desc}\n{{: .listing-description}}')
+        if desc := _desc(p): parts.append(f'{desc}\n{{: .listing-description}}')
         if cats:
             parts.append(' '.join(f'[{t}](<{cat_hash(t)}>){{.listing-category}}' for t in cats) + '\n{: .listing-categories}')
         if img := self.page_image(p): parts.append(f'![](<{_img_href(img, p.rel)}>)')
