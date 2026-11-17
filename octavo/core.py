@@ -36,6 +36,7 @@ from fastcore.ansi import strip_ansi
 from aidialog.dialog import render_md, scode, snote
 from aihist import msg2md as _msg2md
 from mdhtml import md2mdhtml, mdhtml2html, md2gfm, mdhtml2dom, rewrite, replacements, DASHES
+from fast5ever import Element
 
 # %% ../nbs/00_core.ipynb #d8fb9b68
 def _code_info(m, lang):
@@ -213,13 +214,34 @@ class Rendered:
 # %% ../nbs/00_core.ipynb #eabe8713
 _TOCEND = '</nav>'
 
+def _margin_groups(html):
+    "Wrap each margin note together with the paragraph above it, so CSS can place the note beside that paragraph"
+    if 'column-margin' not in html: return html
+    dom = mdhtml2dom(html)
+    block = None
+    for is_note, run in itertools.groupby(dom.element_children, lambda o: o.has_class('column-margin')):
+        run = list(run)
+        if not is_note:
+            block = run[-1]
+            continue
+        # `group` isn't in the page yet, so fast5ever puts copies of the paragraph and notes into it, not the originals.
+        # `replace` then puts `group` where the paragraph was, and `detach` removes the original notes.
+        group = Element('div', {'class': 'margin-group'})
+        if block: group.append_child(block)
+        notes = Element('div', {'class': 'margin-notes'})
+        for o in run: notes.append_child(o)
+        group.append_child(notes)
+        (block or run[0]).replace(group)
+        for o in run: o.detach()
+    return dom.to_html()
+
 @patch
 def to_html(self:Doc, link=None, **kwargs):
     "Render HTML with an optional link-rewriting callable; pass `kwargs` to `mdhtml2html`"
     frag = relink(self.frag, link) if link else self.frag
     html = mdhtml2html(frag, toc=True, **kwargs)
     i = html.index(_TOCEND)+len(_TOCEND) if html.startswith('<nav') else 0
-    return Rendered(html[i:], html[:i], self.warnings+list(html.warnings))
+    return Rendered(_margin_groups(html[i:]), html[:i], self.warnings+list(html.warnings))
 
 # %% ../nbs/00_core.ipynb #2c318121
 def first_image(html:str):
