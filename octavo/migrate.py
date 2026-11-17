@@ -162,7 +162,7 @@ Replace dropped automatic or glob-based sidebar entries with explicit links.
 
 Where the Quarto site has no sidebar, use `sidebar: false` site-wide for a blog or on the blog directory index within a documentation site. Check which descendant pages inherit the setting.
 
-Test historical aliases at the actual host, including extensionless URLs. Markdown-copy URLs change from `.html.md` to `.md`; the migration does not create redirects. List changed URLs and agree on any redirects.
+Test historical aliases at the actual host, including extensionless URLs. For the folder form Quarto used (`x/index.html`), write an extensionless alias with a trailing slash, such as `/x/`. Markdown-copy URLs change from `.html.md` to `.md`; the migration does not create redirects. List changed URLs and agree on any redirects.
 
 **Fonts, colors, and page layout**
 
