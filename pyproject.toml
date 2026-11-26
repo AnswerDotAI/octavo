@@ -15,7 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = [ "aidialog>=0.0.30", "aihist>=0.1.2", "fast5ever>=0.1.7", "fastcore>=2.2.34", "mdhtml[fill,hl]>=0.1.44", "pagefind[bin]", "watchdog" ]
+dependencies = [ "aihist>=0.1.14", "fast5ever>=0.1.7", "fastcore>=2.2.34", "mdhtml[fill,hl]>=0.1.53", "pagefind[bin]", "watchdog" ]
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/octavo"

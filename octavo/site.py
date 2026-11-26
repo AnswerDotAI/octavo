@@ -344,7 +344,7 @@ def robots(self:Site):
 def page_image(self:Site, page:Page):
     "The page's explicit image, else its first non-embedded body image"
     if img := page.meta.get('image'): return img
-    doc = md2doc(page.text, math=self.opts(page).math)
+    doc = page.to_doc(math=self.opts(page).math)
     return first_image(doc.to_html().html)
 
 # %% ../nbs/03_site.ipynb #a9ede477
@@ -441,7 +441,7 @@ def feed_link(self:Site, page:Page):
 def feed_html(self:Site, page:Page):
     "The article HTML of `page` for feed readers, with absolute link and image addresses"
     lk,url = self.linker(page),self.abs_url(page.dest)
-    return md2doc(page.text, math=self.opts(page).math).to_html(link=lambda a: urljoin(url, lk(a) or a)).html.strip()
+    return page.to_doc(math=self.opts(page).math).to_html(link=lambda a: urljoin(url, lk(a) or a)).html.strip()
 
 @patch
 def _rss_item(self:Site, p:Page, typ:str):
@@ -563,10 +563,9 @@ def build(self:Site,
     fav = self.settings.get('favicon')
     kwargs.setdefault('code_wrap', code_wrap)
     for pg in self.pages:
-        text = pg.text
-        if 'listing' in pg.meta: text = text.rstrip() + '\n\n' + self.render_listing(pg)
+        extra = self.render_listing(pg) if 'listing' in pg.meta else ''
         o = self.opts(pg)
-        doc,lk = md2doc(text, math=o.math), self.linker(pg)
+        doc,lk = pg.to_doc(math=o.math, extra=extra), self.linker(pg)
         custom = o.page_layout=='custom'
         rend = doc.to_html(link=lk, **kwargs)
         md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
