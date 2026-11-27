@@ -40,4 +40,5 @@ include = ["octavo"]
 octavo = ["*.css", "*.js", "icons/*.svg"]
 
 [tool.nbdev]
+to_meta = ["export"]
 lib_path = "octavo"
