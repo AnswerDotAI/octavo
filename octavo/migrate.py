@@ -226,8 +226,8 @@ Docs: https://AnswerDotAI.github.io/octavo/migrate.html.md"""
 __all__ = ['repl_qmd_links', 'repl_html_md_links', 'repl_content_visible', 'repl_frontmatter_keys', 'python_blocks',
            'python_execution', 'repl_disabled_python', 'report_quarto_controls', 'report_migration_risks',
            'source_frontmatter', 'report_page_keys', 'migrate_nb_cells', 'migrate_md_file', 'quarto_sidebar',
-           'read_quarto_config', 'quarto_config', 'migrate_quarto_source', 'migrate_quarto', 'quarto_project_config',
-           'octavo_migrate_quarto']
+           'parse_quarto_config', 'read_quarto_config', 'quarto_config', 'convert_quarto_nb', 'migrate_quarto_source',
+           'migrate_quarto', 'quarto_project_cfg', 'quarto_project_config', 'octavo_migrate_quarto']
 
 # %% ../nbs/04_migrate.ipynb #bc4249a3
 import yaml
@@ -441,12 +441,16 @@ def quarto_sidebar(sb, path):
 _WEBSITE_KEYS = ('title', 'site-url', 'favicon', 'description', 'open-graph', 'twitter-card', 'image')
 _HTML_KEYS = ('toc', 'toc-depth')
 
+def parse_quarto_config(text:str, path:str='_quarto.yml'):
+    "Parse Quarto YAML `text` into a mapping; empty text gives empty settings"
+    settings = yaml.safe_load(text)
+    if settings is not None and not isinstance(settings, dict): raise ValueError(f'{path} must contain a YAML mapping')
+    return settings or {}
+
 def read_quarto_config(path):
     "Read a Quarto YAML mapping; missing or empty files give empty settings"
     path = Path(path)
-    settings = yaml.safe_load(path.read_text()) if path.exists() else {}
-    if settings is not None and not isinstance(settings, dict): raise ValueError(f'{path} must contain a YAML mapping')
-    return settings or {}
+    return parse_quarto_config(path.read_text(), path) if path.exists() else {}
 
 def quarto_config(qy, root, overrides=None):
     "Convert parsed Quarto settings and optional overlay, reporting omissions under `root`"
@@ -470,24 +474,29 @@ def _convert_markdown(txt, procs, metadata, src, loc=''):
         if enabled: print(f'{src}:{line}{loc}: REVIEW execution: Python block remains executable; approve before building.')
     return _apply_procs(repl_disabled_python(txt, execution), procs)
 
+def convert_quarto_nb(nb, procs, path='notebook.ipynb', metadata=None):
+    "Convert raw frontmatter and Markdown cells of `nb` in place, returning whether any cell changed"
+    if metadata is None: metadata = source_frontmatter(path, nb)
+    c = first(nb.cells)
+    changed = bool(c and c.cell_type=='raw' and c.source.startswith('---'))
+    if changed:
+        c.cell_type = 'markdown'
+        print(f'{path}: converted raw frontmatter cell to Markdown')
+    convert = partial(_convert_markdown, procs=procs, metadata=metadata, src=path)
+    for i,c in enumerate(c for c in nb.cells if c.cell_type=='markdown'):
+        new = convert(c.source, loc=f' (Markdown cell {i+1})')
+        if new != c.source: c.source,changed = new,True
+    return changed
+
 def migrate_quarto_source(path, procs, extra_keys=(), dest=None):
     "Convert one document or notebook and report risks using the same loaded source"
     source = read_nb(path) if path.suffix=='.ipynb' else path.read_text()
     metadata = source_frontmatter(path, source)
     report_quarto_controls(path, metadata)
-    convert = partial(_convert_markdown, procs=procs, metadata=metadata, src=path)
     if path.suffix=='.ipynb':
-        c = first(source.cells)
-        changed = c and c.cell_type=='raw' and c.source.startswith('---')
-        if changed:
-            c.cell_type = 'markdown'
-            print(f'{path}: converted raw frontmatter cell to Markdown')
-        for i,c in enumerate(c for c in source.cells if c.cell_type=='markdown'):
-            new = convert(c.source, loc=f' (Markdown cell {i+1})')
-            if new != c.source: c.source,changed = new,True
-        if changed: write_nb(source, path)
+        if convert_quarto_nb(source, procs, path, metadata): write_nb(source, path)
     else:
-        new = convert(source)
+        new = _convert_markdown(source, procs, metadata, path)
         if new != source: path.write_text(new)
         source = new
     report_page_keys(dest or path, extra_keys, metadata=source_frontmatter(path, source))
@@ -524,16 +533,20 @@ def migrate_quarto(
     return moves
 
 # %% ../nbs/04_migrate.ipynb #d3182919
-def quarto_project_config(root):
-    "Convert a source-root Quarto project's settings, output directory and sidebar"
+def quarto_project_cfg(qy, root='.'):
+    "Convert parsed Quarto settings `qy` into Octavo settings, output directory and sidebar"
     root = Path(root)
-    qy = read_quarto_config(root/'_quarto.yml')
     cfg = quarto_config(qy, root)
     if out := nested_idx(qy, 'project', 'output-dir'): cfg['output'] = out
     sb = nested_idx(qy, 'website', 'sidebar')
     cfg['sidebar'] = sb is not None and sb is not False
     if cfg['sidebar']: cfg |= quarto_sidebar(sb, root/'_quarto.yml')
     return cfg
+
+def quarto_project_config(root):
+    "Convert a source-root Quarto project's settings, output directory and sidebar"
+    root = Path(root)
+    return quarto_project_cfg(read_quarto_config(root/'_quarto.yml'), root)
 
 # %% ../nbs/04_migrate.ipynb #e4e2d2c3
 @call_parse(pos=['path'])
