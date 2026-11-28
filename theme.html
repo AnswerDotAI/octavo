@@ -1,0 +1,424 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theme - octavo</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.6em; }
+pre { padding: 0.8em 1em; border-radius: 0.4em; overflow-x: auto; background: light-dark(#f6f8fa, #161b22); }
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+:not(pre) > code { padding: 0.1em 0.3em; border-radius: 0.3em; background: light-dark(#f0f1f3, #22272e); }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid light-dark(#d0d7de, #30363d); padding: 0.3em 0.6em; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid light-dark(#d0d7de, #30363d); }
+figure { margin: 1.5em 0; }
+figcaption { font-size: 0.9em; opacity: 0.8; }
+img { max-width: 100%; }
+table.frontmatter { font-size: 0.85em; }
+table.frontmatter th, table.frontmatter td { border: none; padding: 0.1em 1em 0.1em 0; }
+table.frontmatter th { text-align: left; font-weight: 600; opacity: 0.65; }
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"><link rel="stylesheet" href="_octavo/octavo.css"><link rel="stylesheet" href="pagefind/pagefind-component-ui.css"><script type="module">
+const scriptUrl = new URL("pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="_octavo/octavo.js"></script><meta name="description" content="Default styles, icons, and page layout">
+</head>
+<body>
+<header class="site-header"><a href="index.html">octavo</a><div class="site-tools"><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="index.html">octavo</a></li><li><a href="cli.html">cli</a></li><li><a href="core.html">core</a></li><li><a href="migrate.html">migrate</a></li><li><a href="pages.html">pages</a></li><li><a href="site.html">site</a></li><li><a href="theme.html" aria-current="page">theme</a></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#stylesheets-and-scripts">Stylesheets and scripts</a></li><li><a href="#icons">Icons</a></li><li><a href="#code-copy-buttons">Code-copy buttons</a><ol><li><a href="#code_wrap">code_wrap</a></li></ol></li><li><a href="#tabsets">Tabsets</a><ol><li><a href="#python">Python</a></li><li><a href="#octavo.yml">octavo.yml</a></li></ol></li><li><a href="#margin-notes">Margin notes</a></li><li><a href="#page-layout">Page layout</a><ol><li><a href="#page_body">page_body</a></li></ol></li><li><a href="#page-styles-and-scripts">Page styles and scripts</a><ol><li><a href="#head_tags">head_tags</a></li></ol></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="theme.md">View as Markdown</a></div></aside><main class="prose"><header class="title-block"><h1>theme</h1><p class="description">Default styles, icons, and page layout</p></header><!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><p><code>octavo.theme</code> supplies the HTML layout, styles, icons, and browser interactions used by <code>octavo.site</code>. Normal site builds use it automatically. To customize a site's appearance, add stylesheets with <code>css</code> in <code>octavo.yml</code>; you do not need to edit the bundled theme.</p>
+<p>When rendering an article directly, use <a href="theme.html#code_wrap"><code>code_wrap</code></a> to add code-copy buttons and <a href="theme.html#page_body"><code>page_body</code></a> to place the rendered content in the page layout:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">octavo</span>.<span class="hl-variable">core</span> <span class="hl-keyword">import</span> <span class="hl-variable">md2doc</span>
+<span class="hl-keyword">from</span> <span class="hl-variable">octavo</span>.<span class="hl-variable">theme</span> <span class="hl-keyword">import</span> <span class="hl-variable">code_wrap</span>, <span class="hl-variable">page_body</span>
+
+<span class="hl-variable">article</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">'# Welcome\n\nMy project documentation.'</span>).<span class="hl-property">to_html</span>(<span class="hl-variable">code_wrap</span><span class="hl-operator">=</span><span class="hl-variable">code_wrap</span>)
+<span class="hl-variable">body</span> <span class="hl-operator">=</span> <span class="hl-function">page_body</span>(<span class="hl-variable">header</span><span class="hl-operator">=</span><span class="hl-string">''</span>, <span class="hl-variable">navigation</span><span class="hl-operator">=</span><span class="hl-string">''</span>, <span class="hl-variable">content</span><span class="hl-operator">=</span><span class="hl-function-builtin">str</span>(<span class="hl-variable">article</span>), <span class="hl-variable">side</span><span class="hl-operator">=</span><span class="hl-variable">article</span>.<span class="hl-property">toc</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>page_body returns the HTML to put inside a page’s <code>&lt;body&gt;</code>. It does not create a complete HTML document or load stylesheets and scripts. <a href="site.html#site.build"><code>Site.build</code></a> handles that assembly; you normally don’t need to call these helpers yourself.</p>
+<p>Octavo's own CSS and JavaScript are bundled locally, but the default typography stylesheet is loaded from a CDN.</p>
+<h2 id="stylesheets-and-scripts">Stylesheets and scripts</h2>
+<p>The site build writes Octavo's shared styles and browser interactions once, rather than embedding them in every page. <code>ASSETS</code> maps the output paths <code>_octavo/octavo.css</code> and <code>_octavo/octavo.js</code> to their text. The original files live beside the Python module.</p>
+<p>Use these output paths when linking pages to the bundled assets. <a href="theme.html#head_tags"><code>head_tags</code></a>, shown below, makes the links relative to each page.</p>
+<h2 id="icons">Icons</h2>
+<p><code>ICONS</code> maps bundled icon names to SVG markup. For example, <code>ICONS['github']</code> returns SVG you can insert into HTML. The icons use <code>currentColor</code>, so they inherit the surrounding text colour.</p>
+<p>To use these icons as header links, configure <code>tools</code> in <code>octavo.yml</code> as described in <a href="site.html">octavo.site</a>.</p>
+<p>The brand marks (<code>github</code>, <code>x</code>, <code>discord</code>, <code>markdown</code>) come from <a href="https://simpleicons.org">Simple Icons</a>, released under CC0. The <code>rss</code> and <code>search</code> icons come from <a href="https://lucide.dev">Lucide</a>. Its ISC licence is reproduced in Octavo's <code>LICENSE</code>.</p>
+<p>Available icon names:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function-builtin">sorted</span>(<span class="hl-constant">ICONS</span>), [<span class="hl-string">'discord'</span>, <span class="hl-string">'github'</span>, <span class="hl-string">'markdown'</span>, <span class="hl-string">'rss'</span>, <span class="hl-string">'search'</span>, <span class="hl-string">'x'</span>])
+<span class="hl-keyword">assert</span> <span class="hl-function-builtin">all</span>(<span class="hl-variable">v</span>.<span class="hl-property">startswith</span>(<span class="hl-string">'&lt;svg'</span>) <span class="hl-operator">and</span> <span class="hl-string">'currentColor'</span> <span class="hl-operator">in</span> <span class="hl-variable">v</span> <span class="hl-keyword">for</span> <span class="hl-variable">v</span> <span class="hl-operator">in</span> <span class="hl-constant">ICONS</span>.<span class="hl-property">values</span>())
+<span class="hl-function-builtin">sorted</span>(<span class="hl-constant">ICONS</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">['discord', 'github', 'markdown', 'rss', 'search', 'x']
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="code-copy-buttons">Code-copy buttons</h2>
+<p>Normal site builds add Copy buttons to code blocks automatically. When rendering markdown directly, pass <code>code_wrap=code_wrap</code> to <a href="core.html#doc.to_html"><code>Doc.to_html</code></a> to use the same buttons. The generated page must load <code>octavo.js</code> for copying to work.</p>
+<p><a href="theme.html#code_wrap"><code>code_wrap</code></a> receives the highlighted HTML and wraps it with a button. Mermaid blocks take a different path: they use mdhtml's diagram renderer, without a Copy button.</p>
+<hr>
+<h3 id="code_wrap">code_wrap</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">code_wrap</span>(
+    <span class="hl-variable">html</span>:<span class="hl-type">str</span>, <span class="hl-comment"># The highlighted block</span>
+    <span class="hl-variable">lang</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Its language, or None for a bare fence</span>
+    <span class="hl-variable">text</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Its source, unescaped</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Add a copy button to code blocks, preserving Mermaid rendering</em></p>
+<p>Wrapping an ordinary code block adds the button markup; wrapping a Mermaid block leaves diagram rendering to mdhtml.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">wrapped</span> <span class="hl-operator">=</span> <span class="hl-function">code_wrap</span>(<span class="hl-string">'&lt;pre&gt;&lt;code&gt;x = 1&lt;/code&gt;&lt;/pre&gt;'</span>, <span class="hl-string">'python'</span>, <span class="hl-string">'x = 1'</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'vm-copy'</span> <span class="hl-operator">in</span> <span class="hl-variable">wrapped</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'vm-copy'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-function">code_wrap</span>(<span class="hl-string">'&lt;pre&gt;&lt;code&gt;graph TD&lt;/code&gt;&lt;/pre&gt;'</span>, <span class="hl-string">'mermaid'</span>, <span class="hl-string">'graph TD'</span>)
+<span class="hl-variable">wrapped</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;div class="vm-code"&gt;&lt;pre&gt;&lt;code&gt;x = 1&lt;/code&gt;&lt;/pre&gt;&lt;button class="vm-copy" type="button"&gt;Copy&lt;/button&gt;&lt;/div&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="tabsets">Tabsets</h2>
+<p>Use a <code>panel-tabset</code> fenced div to present alternatives as tabs. For example, show two ways to set a site's title:</p>
+<div class="vm-code"><pre><code class="language-markdown"><span class="hl-punctuation-special">:::</span> <span class="hl-attribute">{.panel-tabset}</span>
+<span class="hl-markup-heading"><span class="hl-punctuation-special">###</span> Python</span>
+
+<span class="hl-punctuation-special">```</span><span class="hl-label">python</span>
+site = Site.from_dir('docs', title='My project')
+<span class="hl-punctuation-special">```</span>
+
+<span class="hl-markup-heading"><span class="hl-punctuation-special">###</span> octavo.yml</span>
+
+<span class="hl-punctuation-special">```</span><span class="hl-label">yaml</span>
+title: My project
+<span class="hl-punctuation-special">```</span>
+<span class="hl-punctuation-special">:::</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Rendered with the theme, this becomes:</p>
+<div class="panel-tabset">
+<h3 id="python">Python</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">site</span> <span class="hl-operator">=</span> <span class="hl-constructor">Site</span>.<span class="hl-property">from_dir</span>(<span class="hl-string">'docs'</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'My project'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h3 id="octavo.yml">octavo.yml</h3>
+<div class="vm-code"><pre><code class="language-yaml">title: My project
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Each heading at the first heading's level starts a tab. Its content continues until the next heading at that level; lower-level headings remain inside the panel. Tabsets can also be nested.</p>
+<p>The first tab opens initially. The theme's JavaScript switches panels when a tab is selected. Without JavaScript, all panels remain readable.</p>
+<h2 id="margin-notes">Margin notes</h2>
+<p>Use a <code>column-margin</code> fenced div, Quarto's syntax, for a note beside the text:</p>
+<div class="vm-code"><pre><code class="language-markdown"><span class="hl-punctuation-special">:::</span> <span class="hl-attribute">{.column-margin}</span>
+A margin note holds an aside that would interrupt the paragraph.
+<span class="hl-punctuation-special">:::</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="margin-group"><p>Rendered with the theme, the note sits beside this paragraph on a wide screen:</p><div class="margin-notes"><div class="column-margin">
+<p>A margin note holds an aside that would interrupt the paragraph.</p>
+</div></div></div>
+
+<p>On wide screens a margin note sits in the right-hand column, level with the top of the block written before it, as in Quarto. Consecutive notes stack. A note taller than the space before the next note overlaps that note. That column also holds the table of contents. While a note scrolls past the table of contents, the table of contents folds to its heading. Readers can still open it while it is folded. On narrow screens a margin note stays in the text as a small aside. A note inside a list, callout or other block always does.</p>
+<p>The side panel's background, <code>--oct-bg</code>, covers notes that scroll behind it. <code>--oct-bg</code> is also the page background and defaults to the browser's page colour. To change the page background, set <code>--oct-bg</code> in your site's stylesheet.</p>
+<h2 id="page-layout">Page layout</h2>
+<p><a href="theme.html#page_body"><code>page_body</code></a> assembles already-rendered HTML for the header, navigation, article, table of contents, and footer. It does not render markdown or generate navigation links; the caller supplies those parts.</p>
+<p>Standard pages place site navigation and a table of contents beside the article. Empty navigation and an empty table of contents are omitted. Both sidebars are collapsible, starting open in the HTML and collapsing on narrow screens through the theme's JavaScript.</p>
+<p>Pass <code>custom=True</code> for a full-width article without either sidebar or the default <code>prose</code> typography class. In a site build, page frontmatter <code>page-layout: custom</code> selects this option. The supplied header, footer, and search dialog remain outside the article grid.</p>
+<hr>
+<h3 id="page_body">page_body</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">page_body</span>(
+    <span class="hl-variable">header</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Site brand, tools, and search trigger</span>
+    <span class="hl-variable">navigation</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Site navigation as a nav element</span>
+    <span class="hl-variable">content</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Article HTML</span>
+    <span class="hl-variable">side</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">''</span>, <span class="hl-comment"># Right-hand panel: a table of contents or category filters</span>
+    <span class="hl-variable">side_label</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'On this page'</span>, <span class="hl-comment"># Heading for the right-hand panel</span>
+    <span class="hl-variable">footer</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">''</span>, <span class="hl-comment"># Site footer HTML</span>
+    <span class="hl-variable">custom</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Use the full-width custom layout</span>
+    <span class="hl-variable">actions</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">''</span>, <span class="hl-comment"># Page actions, such as the Markdown link, shown below the side panel</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Assemble the page body with collapsible navigation and side panel</em></p>
+<h2 id="page-styles-and-scripts">Page styles and scripts</h2>
+<p><a href="theme.html#head_tags"><code>head_tags</code></a> returns the stylesheet, script, and optional favicon tags to put in a page's <code>&lt;head&gt;</code>. Pass the output page path as <code>dest</code>, and a function such as <a href="site.html#relhref"><code>octavo.site.relhref</code></a> to calculate relative links. Custom stylesheet, script and favicon paths are relative to the site root, not the page's directory.</p>
+<p>Stylesheets load in this order: Typrose typography, Octavo, Pagefind search, then custom CSS. Later rules can override earlier ones of equal specificity, subject to the usual CSS cascade.</p>
+<p>Custom scripts load as <code>&lt;script type="module"&gt;</code>, after Octavo's own <code>octavo.js</code>. Like <code>defer</code> scripts, modules run in page order once the page has been read. A module can use <code>import</code> and top-level <code>await</code>, runs in strict mode, and keeps its top-level names to itself: to share a value with other scripts, assign it to a property of <code>window</code>.</p>
+<p>Typrose is loaded from a CDN; its stylesheet is not copied into the site. When calling <a href="theme.html#head_tags"><code>head_tags</code></a> directly, pass <code>typrose=False</code> to omit that link, and supply local typography styles if needed. This is a <a href="theme.html#head_tags"><code>head_tags</code></a> argument, not an <code>octavo.yml</code> setting.</p>
+<p>The tags reference files; they do not write them. <a href="site.html#site.build"><code>Site.build</code></a> writes the Octavo assets and generates the Pagefind search files.</p>
+<hr>
+<h3 id="head_tags">head_tags</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">head_tags</span>(
+    <span class="hl-variable">dest</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Output page path relative to the site root</span>
+    <span class="hl-variable">rel</span>, <span class="hl-comment"># `relhref`, or anything that makes one address relative to another</span>
+    <span class="hl-variable">css</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># The site's own stylesheets, after octavo's</span>
+    <span class="hl-variable">js</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># The site's own module scripts, after octavo's</span>
+    <span class="hl-variable">favicon</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># The site's favicon icon path (relative to site root)</span>
+    <span class="hl-variable">typrose</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Link the typography stylesheet?</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Return stylesheet, script, and favicon tags for a page</em></p>
+<p>For <code>api/config.html</code>, a stylesheet supplied as <code>styles.css</code> becomes <code>../styles.css</code>. Scripts, the favicon and bundled assets follow the same rule, so nested pages load the same files as the homepage.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">tags</span> <span class="hl-operator">=</span> <span class="hl-function">head_tags</span>(<span class="hl-string">'api/config.html'</span>, <span class="hl-variable">relhref</span>, <span class="hl-variable">css</span><span class="hl-operator">=</span><span class="hl-string">'styles.css'</span>, <span class="hl-variable">js</span><span class="hl-operator">=</span><span class="hl-string">'site.js'</span>, <span class="hl-variable">favicon</span><span class="hl-operator">=</span><span class="hl-string">'favicon.png'</span>)
+<span class="hl-variable">order</span> <span class="hl-operator">=</span> [<span class="hl-variable">i</span> <span class="hl-keyword">for</span> <span class="hl-variable">i</span>,<span class="hl-variable">t</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">enumerate</span>(<span class="hl-variable">tags</span>) <span class="hl-keyword">if</span> <span class="hl-string">'octavo.css'</span> <span class="hl-operator">in</span> <span class="hl-variable">t</span> <span class="hl-operator">or</span> <span class="hl-string">'pagefind-component-ui.css'</span> <span class="hl-operator">in</span> <span class="hl-variable">t</span> <span class="hl-operator">or</span> <span class="hl-string">'styles.css'</span> <span class="hl-operator">in</span> <span class="hl-variable">t</span>]
+<span class="hl-function">test_eq</span>(<span class="hl-variable">order</span>, <span class="hl-function-builtin">sorted</span>(<span class="hl-variable">order</span>))
+<span class="hl-keyword">assert</span> <span class="hl-string">'../_octavo/octavo.css'</span> <span class="hl-operator">in</span> <span class="hl-variable">tags</span>[<span class="hl-number">1</span>]
+<span class="hl-keyword">assert</span> <span class="hl-string">'../pagefind/pagefind-component-ui.css'</span> <span class="hl-operator">in</span> <span class="hl-variable">tags</span>[<span class="hl-number">2</span>]
+<span class="hl-keyword">assert</span> <span class="hl-function-builtin">any</span>(<span class="hl-string">'new URL("../pagefind/pagefind-component-ui.js", document.baseURI)'</span> <span class="hl-operator">in</span> <span class="hl-variable">t</span> <span class="hl-keyword">for</span> <span class="hl-variable">t</span> <span class="hl-operator">in</span> <span class="hl-variable">tags</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;link rel="icon" href="../favicon.png"&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">tags</span>
+<span class="hl-keyword">assert</span> <span class="hl-variable">tags</span>.<span class="hl-property">index</span>(<span class="hl-string">'&lt;script type="module" src="../site.js"&gt;&lt;/script&gt;'</span>) <span class="hl-operator">&gt;</span> <span class="hl-function-builtin">next</span>(<span class="hl-variable">i</span> <span class="hl-keyword">for</span> <span class="hl-variable">i</span>,<span class="hl-variable">t</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">enumerate</span>(<span class="hl-variable">tags</span>) <span class="hl-keyword">if</span> <span class="hl-string">'octavo.js'</span> <span class="hl-operator">in</span> <span class="hl-variable">t</span>)
+<span class="hl-function">L</span>(<span class="hl-variable">tags</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">['&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"&gt;', '&lt;link rel="stylesheet" href="../_octavo/octavo.css"&gt;', '&lt;link rel="stylesheet" href="../pagefind/pagefind-component-ui.css"&gt;', '&lt;link rel="stylesheet" href="../styles.css"&gt;', '&lt;link rel="icon" href="../favicon.png"&gt;', '&lt;script type="module"&gt;\nconst scriptUrl = new URL("../pagefind/pagefind-component-ui.js", document.baseURI);\nconst bundleUrl = new URL(".", scriptUrl).href;\nconst config = document.createElement("pagefind-config");\nconfig.setAttribute("bundle-path", bundleUrl);\ndocument.body.prepend(config);\nawait import(scriptUrl.href);\n&lt;/script&gt;', '&lt;script defer src="../_octavo/octavo.js"&gt;&lt;/script&gt;', '&lt;script type="module" src="../site.js"&gt;&lt;/script&gt;']
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cli - octavo</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.6em; }
+pre { padding: 0.8em 1em; border-radius: 0.4em; overflow-x: auto; background: light-dark(#f6f8fa, #161b22); }
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+:not(pre) > code { padding: 0.1em 0.3em; border-radius: 0.3em; background: light-dark(#f0f1f3, #22272e); }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid light-dark(#d0d7de, #30363d); padding: 0.3em 0.6em; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid light-dark(#d0d7de, #30363d); }
+figure { margin: 1.5em 0; }
+figcaption { font-size: 0.9em; opacity: 0.8; }
+img { max-width: 100%; }
+table.frontmatter { font-size: 0.85em; }
+table.frontmatter th, table.frontmatter td { border: none; padding: 0.1em 1em 0.1em 0; }
+table.frontmatter th { text-align: left; font-weight: 600; opacity: 0.65; }
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"><link rel="stylesheet" href="_octavo/octavo.css"><link rel="stylesheet" href="pagefind/pagefind-component-ui.css"><script type="module">
+const scriptUrl = new URL("pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="_octavo/octavo.js"></script><meta name="description" content="Build, preview and migrate sites from the command line">
+</head>
+<body>
+<header class="site-header"><a href="index.html">octavo</a><div class="site-tools"><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="index.html">octavo</a></li><li><a href="cli.html" aria-current="page">cli</a></li><li><a href="core.html">core</a></li><li><a href="migrate.html">migrate</a></li><li><a href="pages.html">pages</a></li><li><a href="site.html">site</a></li><li><a href="theme.html">theme</a></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#building">Building</a><ol><li><a href="#build_site">build_site</a></li></ol></li><li><a href="#preview">Preview</a><ol><li><a href="#preview_change">preview_change</a></li><li><a href="#serve_preview">serve_preview</a></li><li><a href="#preview_site">preview_site</a></li></ol></li><li><a href="#commands">Commands</a></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="cli.md">View as Markdown</a></div></aside><main class="prose"><header class="title-block"><h1>cli</h1><p class="description">Build, preview and migrate sites from the command line</p></header><!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><p>Run <code>octavo-build [path]</code> to build a site, <code>octavo-preview [path]</code> to rebuild and serve it locally, or <code>octavo-migrate-quarto [path]</code> to convert a Quarto project. The path defaults to the current directory. Each command has <code>--help</code>.</p>
+<p>Build and preview read <code>octavo.yml</code>. Set <code>output</code> there or pass <code>--output</code>. YAML output is relative to the directory containing <code>octavo.yml</code>. An explicit <code>--output</code> is relative to the working directory and overrides the YAML setting. Builds replace the output directory and can execute Markdown <code>{python}</code> blocks. Read the <a href="migrate.html">migration guide</a> before converting Quarto sources.</p>
+<p>Preview opens a browser at <code>http://localhost:8000</code>. Use <code>--port</code>, <code>--host</code>, or <code>--no-browser</code> to change this. Refresh the browser after rebuilds. Press Ctrl-C to stop. Restart preview after changing the output directory. The server is for local development, not public hosting.</p>
+<h2 id="building">Building</h2>
+<p>Output paths are resolved before loading pages. Source and output directories must not overlap in either direction. For example, use sibling <code>docs/</code> and <code>_site/</code> directories. Invalid destinations are rejected before executable pages run.</p>
+<hr>
+<h3 id="build_site">build_site</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">build_site</span>(
+    <span class="hl-variable">path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>, <span class="hl-comment"># Source directory</span>
+    <span class="hl-variable">output</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Output directory, relative to cwd; defaults to octavo.yml</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Build a source directory and report unresolved links</em></p>
+<p><a href="site.html#resolve_output"><code>resolve_output</code></a> is shared with <a href="site.html#site.build"><code>Site.build</code></a>; see its path-resolution examples in the <a href="site.html">site documentation</a>. An explicit CLI output overrides <code>octavo.yml</code>.</p>
+<p>Here <code>docs/octavo.yml</code> selects <code>../_site</code>. Building from the project directory or from <code>docs</code> writes to the same destination. Passing <code>output='preview'</code> from the project directory overrides it with the sibling <code>preview</code> directory.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">project</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>).<span class="hl-property">resolve</span>()
+    <span class="hl-variable">docs</span> <span class="hl-operator">=</span> <span class="hl-variable">project</span><span class="hl-operator">/</span><span class="hl-string">'docs'</span>
+    <span class="hl-variable">docs</span>.<span class="hl-property">mkdir</span>()
+    (<span class="hl-variable">docs</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'output: ../_site'</span>)
+    (<span class="hl-variable">docs</span><span class="hl-operator">/</span><span class="hl-string">'index.md'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'# Output paths'</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">working_directory</span>(<span class="hl-variable">project</span>): <span class="hl-function">build_site</span>(<span class="hl-string">'docs'</span>)
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">project</span><span class="hl-operator">/</span><span class="hl-string">'_site/index.html'</span>).<span class="hl-property">exists</span>()
+    <span class="hl-keyword">with</span> <span class="hl-function">working_directory</span>(<span class="hl-variable">docs</span>): <span class="hl-function">build_site</span>()
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">project</span><span class="hl-operator">/</span><span class="hl-string">'_site/index.html'</span>).<span class="hl-property">exists</span>()
+    <span class="hl-keyword">with</span> <span class="hl-function">working_directory</span>(<span class="hl-variable">project</span>): <span class="hl-function">build_site</span>(<span class="hl-string">'docs'</span>, <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-string">'preview'</span>)
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">project</span><span class="hl-operator">/</span><span class="hl-string">'preview/index.html'</span>).<span class="hl-property">exists</span>()
+    <span class="hl-keyword">assert</span> <span class="hl-operator">not</span> (<span class="hl-variable">docs</span><span class="hl-operator">/</span><span class="hl-string">'preview'</span>).<span class="hl-property">exists</span>()
+    (<span class="hl-variable">docs</span><span class="hl-operator">/</span><span class="hl-string">'index.md'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">r"""```{python}
+raise RuntimeError("page ran before validation")
+```"""</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">ValueError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'sources'</span>): <span class="hl-function">build_site</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">docs</span>), <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-function-builtin">str</span>(<span class="hl-variable">docs</span><span class="hl-operator">/</span><span class="hl-string">'public'</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h2 id="preview">Preview</h2>
+<p><a href="cli.html#serve_preview"><code>serve_preview</code></a> accepts a build command as an argument list. Octavo and nbdev supply their own commands and share the watcher and HTTP server. Each rebuild runs in a new process. A failed build replaces stale output with an error page; the next edit retries.</p>
+<p>The watcher includes files below its watch directory, including non-hidden configuration and assets. nbdev watches the whole project, which can contain both sources and output. Callers validate the actual source/output separation before starting <a href="cli.html#serve_preview"><code>serve_preview</code></a>. The output must not contain the watch directory. Output files, dot-prefixed paths and <code>__pycache__</code> are ignored. Changes are grouped until no new event arrives for 0.2 seconds.</p>
+<p>A failed command must not leave old pages looking current. <a href="cli.html#_rebuild"><code>_rebuild</code></a> replaces the entire output directory with an error page and returns normally, allowing the next source edit to retry.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">build_root</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>)
+    <span class="hl-variable">build_out</span> <span class="hl-operator">=</span> <span class="hl-variable">build_root</span><span class="hl-operator">/</span><span class="hl-string">'_site'</span>
+    <span class="hl-variable">build_out</span>.<span class="hl-property">mkdir</span>()
+    (<span class="hl-variable">build_out</span><span class="hl-operator">/</span><span class="hl-string">'stale.html'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'Old build'</span>)
+    <span class="hl-function">_rebuild</span>(<span class="hl-variable">build_root</span>, <span class="hl-variable">build_out</span>, [<span class="hl-variable">sys</span>.<span class="hl-property">executable</span>, <span class="hl-string">'-c'</span>, <span class="hl-string">'raise SystemExit(1)'</span>])
+    <span class="hl-function">test_eq</span>([<span class="hl-variable">o</span>.<span class="hl-property">name</span> <span class="hl-keyword">for</span> <span class="hl-variable">o</span> <span class="hl-operator">in</span> <span class="hl-variable">build_out</span>.<span class="hl-property">iterdir</span>()], [<span class="hl-string">'index.html'</span>])
+    <span class="hl-keyword">assert</span> <span class="hl-string">'Build failed'</span> <span class="hl-operator">in</span> (<span class="hl-variable">build_out</span><span class="hl-operator">/</span><span class="hl-string">'index.html'</span>).<span class="hl-property">read_text</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">Build failed; waiting for another edit.
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<hr>
+<h3 id="preview_change">preview_change</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">preview_change</span>(
+    <span class="hl-variable">event</span>, <span class="hl-variable">root</span>, <span class="hl-variable">out</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Return whether a filesystem event affects preview sources</em></p>
+<p><a href="cli.html#preview_change"><code>preview_change</code></a> accepts resolved source and output paths. Moves check both endpoints, including a move from a hidden temporary file to a visible page. Output files must not trigger another build. Directory modifications are ignored, but directory creation, deletion and moves still count.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">watchdog</span>.<span class="hl-variable">events</span> <span class="hl-keyword">import</span> <span class="hl-constructor">FileModifiedEvent</span>, <span class="hl-constructor">FileMovedEvent</span>, <span class="hl-constructor">DirModifiedEvent</span>, <span class="hl-constructor">DirDeletedEvent</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">src</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-string">'preview-example'</span>).<span class="hl-property">resolve</span>()
+<span class="hl-variable">dest</span> <span class="hl-operator">=</span> <span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'_site'</span>
+<span class="hl-variable">cases</span> <span class="hl-operator">=</span> [(<span class="hl-string">'Page modified'</span>, <span class="hl-function">FileModifiedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'index.md'</span>)), <span class="hl-constant-builtin">True</span>),
+    (<span class="hl-string">'Output modified'</span>, <span class="hl-function">FileModifiedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">dest</span><span class="hl-operator">/</span><span class="hl-string">'index.html'</span>)), <span class="hl-constant-builtin">False</span>),
+    (<span class="hl-string">'Hidden file modified'</span>, <span class="hl-function">FileModifiedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'.draft.md'</span>)), <span class="hl-constant-builtin">False</span>),
+    (<span class="hl-string">'Bytecode modified'</span>, <span class="hl-function">FileModifiedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'__pycache__/page.pyc'</span>)), <span class="hl-constant-builtin">False</span>),
+    (<span class="hl-string">'Hidden file moved to page'</span>, <span class="hl-function">FileMovedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'.page.tmp'</span>), <span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'page.md'</span>)), <span class="hl-constant-builtin">True</span>),
+    (<span class="hl-string">'Page moved outside sources'</span>, <span class="hl-function">FileMovedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'page.md'</span>), <span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span>.<span class="hl-property">parent</span><span class="hl-operator">/</span><span class="hl-string">'page.md'</span>)), <span class="hl-constant-builtin">True</span>),
+    (<span class="hl-string">'Directory modified'</span>, <span class="hl-function">DirModifiedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span>)), <span class="hl-constant-builtin">False</span>),
+    (<span class="hl-string">'Directory deleted'</span>, <span class="hl-function">DirDeletedEvent</span>(<span class="hl-function-builtin">str</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'posts'</span>)), <span class="hl-constant-builtin">True</span>)]
+<span class="hl-variable">rebuilds</span> <span class="hl-operator">=</span> {<span class="hl-variable">name</span>: <span class="hl-function">preview_change</span>(<span class="hl-variable">event</span>, <span class="hl-variable">src</span>, <span class="hl-variable">dest</span>) <span class="hl-keyword">for</span> <span class="hl-variable">name</span>,<span class="hl-variable">event</span>,<span class="hl-variable">expected</span> <span class="hl-operator">in</span> <span class="hl-variable">cases</span>}
+<span class="hl-keyword">for</span> <span class="hl-variable">name</span>,<span class="hl-variable">event</span>,<span class="hl-variable">expected</span> <span class="hl-operator">in</span> <span class="hl-variable">cases</span>: <span class="hl-function">test_eq</span>(<span class="hl-variable">rebuilds</span>[<span class="hl-variable">name</span>], <span class="hl-variable">expected</span>)
+<span class="hl-variable">rebuilds</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'Page modified': True,
+ 'Output modified': False,
+ 'Hidden file modified': False,
+ 'Bytecode modified': False,
+ 'Hidden file moved to page': True,
+ 'Page moved outside sources': True,
+ 'Directory modified': False,
+ 'Directory deleted': True}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>The watcher signals source changes from its background thread. Leaving its context stops and joins that thread. <a href="cli.html#_wait_change"><code>_wait_change</code></a> consumes a burst of signals and waits for 0.2 seconds of quiet before the next build.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">watched</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>).<span class="hl-property">resolve</span>()
+    <span class="hl-keyword">with</span> <span class="hl-function">_watch_changes</span>(<span class="hl-variable">watched</span>, <span class="hl-variable">watched</span><span class="hl-operator">/</span><span class="hl-string">'_site'</span>) <span class="hl-keyword">as</span> <span class="hl-variable">changed</span>:
+        (<span class="hl-variable">watched</span><span class="hl-operator">/</span><span class="hl-string">'index.md'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'# Preview example'</span>)
+        <span class="hl-variable">detected</span> <span class="hl-operator">=</span> <span class="hl-variable">changed</span>.<span class="hl-property">wait</span>(<span class="hl-number">5</span>)
+        <span class="hl-function">test_eq</span>(<span class="hl-variable">detected</span>, <span class="hl-constant-builtin">True</span>)
+<span class="hl-variable">detected</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">True
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<hr>
+<h3 id="serve_preview">serve_preview</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">serve_preview</span>(
+    <span class="hl-variable">root</span>, <span class="hl-comment"># Directory to watch and run the build command in</span>
+    <span class="hl-variable">out</span>, <span class="hl-comment"># Directory served over HTTP</span>
+    <span class="hl-variable">cmd</span>, <span class="hl-comment"># Build command as an argv list</span>
+    <span class="hl-variable">port</span>:<span class="hl-type">int</span><span class="hl-operator">=</span><span class="hl-number">8000</span>, <span class="hl-comment"># HTTP port; 0 asks the OS for an available port</span>
+    <span class="hl-variable">host</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'localhost'</span>, <span class="hl-comment"># Bind address</span>
+    <span class="hl-variable">no_browser</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Do not open a browser</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Serve build output and rerun <code>cmd</code> when source files change</em></p>
+<hr>
+<h3 id="preview_site">preview_site</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">preview_site</span>(
+    <span class="hl-variable">path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>, <span class="hl-comment"># Source directory</span>
+    <span class="hl-variable">output</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Output directory, relative to cwd; defaults to octavo.yml</span>
+    <span class="hl-variable">port</span>:<span class="hl-type">int</span><span class="hl-operator">=</span><span class="hl-number">8000</span>, <span class="hl-comment"># HTTP port; 0 chooses an available port</span>
+    <span class="hl-variable">host</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'localhost'</span>, <span class="hl-comment"># Bind address</span>
+    <span class="hl-variable">no_browser</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Do not open a browser</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Build and preview a source directory</em></p>
+<p><a href="cli.html#preview_site"><code>preview_site</code></a> uses Octavo's build command. This call serves <code>docs</code> on port 8001 without opening a browser. It blocks until Ctrl-C and writes builds to <code>_site</code> beside <code>docs</code>.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">preview_site</span>(<span class="hl-string">'docs'</span>, <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-string">'_site'</span>, <span class="hl-variable">port</span><span class="hl-operator">=</span><span class="hl-number">8001</span>, <span class="hl-variable">no_browser</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h2 id="commands">Commands</h2>
+<p><code>octavo-build</code>, <code>octavo-preview</code> and <code>octavo-migrate-quarto</code> use fastcore's <code>call_parse</code>. Each function's signature and docments define its command's arguments and help. The optional positional <code>path</code> defaults to the current directory.</p>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

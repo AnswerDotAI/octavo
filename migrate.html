@@ -1,0 +1,825 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>migrate - octavo</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.6em; }
+pre { padding: 0.8em 1em; border-radius: 0.4em; overflow-x: auto; background: light-dark(#f6f8fa, #161b22); }
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+:not(pre) > code { padding: 0.1em 0.3em; border-radius: 0.3em; background: light-dark(#f0f1f3, #22272e); }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid light-dark(#d0d7de, #30363d); padding: 0.3em 0.6em; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid light-dark(#d0d7de, #30363d); }
+figure { margin: 1.5em 0; }
+figcaption { font-size: 0.9em; opacity: 0.8; }
+img { max-width: 100%; }
+table.frontmatter { font-size: 0.85em; }
+table.frontmatter th, table.frontmatter td { border: none; padding: 0.1em 1em 0.1em 0; }
+table.frontmatter th { text-align: left; font-weight: 600; opacity: 0.65; }
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"><link rel="stylesheet" href="_octavo/octavo.css"><link rel="stylesheet" href="pagefind/pagefind-component-ui.css"><script type="module">
+const scriptUrl = new URL("pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="_octavo/octavo.js"></script><meta name="description" content="Convert Quarto sources and settings for Octavo">
+</head>
+<body>
+<header class="site-header"><a href="index.html">octavo</a><div class="site-tools"><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="index.html">octavo</a></li><li><a href="cli.html">cli</a></li><li><a href="core.html">core</a></li><li><a href="migrate.html" aria-current="page">migrate</a></li><li><a href="pages.html">pages</a></li><li><a href="site.html">site</a></li><li><a href="theme.html">theme</a></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#source-conversion">Source conversion</a><ol><li><a href="#repl_html_md_links">repl_html_md_links</a></li><li><a href="#repl_qmd_links">repl_qmd_links</a></li><li><a href="#repl_content_visible">repl_content_visible</a></li><li><a href="#repl_frontmatter_keys">repl_frontmatter_keys</a></li><li><a href="#repl_disabled_python">repl_disabled_python</a></li><li><a href="#python_execution">python_execution</a></li><li><a href="#python_blocks">python_blocks</a></li><li><a href="#report_quarto_controls">report_quarto_controls</a></li><li><a href="#report_migration_risks">report_migration_risks</a></li><li><a href="#report_page_keys">report_page_keys</a></li><li><a href="#source_frontmatter">source_frontmatter</a></li><li><a href="#migrate_md_file">migrate_md_file</a></li><li><a href="#migrate_nb_cells">migrate_nb_cells</a></li></ol></li><li><a href="#navigation-and-configuration">Navigation and configuration</a><ol><li><a href="#quarto_sidebar">quarto_sidebar</a></li><li><a href="#quarto_config">quarto_config</a></li><li><a href="#read_quarto_config">read_quarto_config</a></li><li><a href="#parse_quarto_config">parse_quarto_config</a></li></ol></li><li><a href="#applying-the-migration">Applying the migration</a><ol><li><a href="#migrate_quarto_source">migrate_quarto_source</a></li><li><a href="#convert_quarto_nb">convert_quarto_nb</a></li><li><a href="#migrate_quarto">migrate_quarto</a></li><li><a href="#quarto_project_config">quarto_project_config</a></li><li><a href="#quarto_project_cfg">quarto_project_cfg</a></li></ol></li><li><a href="#command-line">Command line</a><ol><li><a href="#octavo_migrate_quarto">octavo_migrate_quarto</a></li></ol></li><li><a href="#migration-instructions-share-this-with-your-ai">Migration instructions (share this with your AI)</a><ol><li><a href="#inspect-the-project-without-changing-files">1. Inspect the project without changing files</a></li><li><a href="#agree-on-the-changes-and-save-the-original-site">2. Agree on the changes and save the original site</a></li><li><a href="#convert-the-sources-and-review-the-changes">3. Convert the sources and review the changes</a></li><li><a href="#resolve-execution-publication-and-configuration-before-building">4. Resolve execution, publication, and configuration before building</a></li><li><a href="#build-and-run-project-checks">5. Build and run project checks</a></li><li><a href="#compare-the-built-site-with-the-quarto-copy">6. Compare the built site with the Quarto copy</a></li><li><a href="#report-the-result-before-publishing">7. Report the result before publishing</a></li></ol></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="migrate.md">View as Markdown</a></div></aside><main class="prose"><header class="title-block"><h1>migrate</h1><p class="description">Convert Quarto sources and settings for Octavo</p></header><!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><p><code>octavo-migrate-quarto</code> converts a source-root Quarto project in place. Read the migration instructions below before running it. For nbdev projects, use nbdev's migration instructions and <code>nbdev-migrate-octavo</code>.</p>
+<p>Python callers use <a href="migrate.html#migrate_quarto"><code>migrate_quarto</code></a> with a configuration callback. <a href="migrate.html#quarto_project_config"><code>quarto_project_config</code></a> handles source-root projects; integrations supply their own callback and any extra accepted page keys. Octavo does not read nbdev project configuration.</p>
+<h2 id="source-conversion">Source conversion</h2>
+<p>Renaming a document also requires updating references to it. A page beside <code>guide.qmd</code> refers to it differently from a page in a subdirectory: <code>guide.qmd</code> versus <code>../guide.qmd</code>. Migration calculates replacement paths from the documentation root and from each source file’s directory.</p>
+<p>The current implementation performs text replacement rather than parsing links. Matching text outside link destinations can also change.</p>
+<p>The Markdown copy of each page also moves. Quarto published <code>page.html.md</code> beside <code>page.html</code>; Octavo publishes <code>page.md</code>. Hand-written indexes such as <code>llms.txt</code> often link these copies, so migration rewrites <code>.html.md</code> targets to <code>.md</code> in Markdown sources and <code>.txt</code> files.</p>
+<hr>
+<h3 id="repl_html_md_links">repl_html_md_links</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">repl_html_md_links</span>(
+    <span class="hl-variable">txt</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Rewrite Quarto <code>.html.md</code> Markdown-copy targets to Octavo's <code>.md</code></em></p>
+<hr>
+<h3 id="repl_qmd_links">repl_qmd_links</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">repl_qmd_links</span>(
+    <span class="hl-variable">txt</span>, <span class="hl-variable">moves</span>, <span class="hl-variable">src</span>, <span class="hl-variable">root</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Rewrite relative and root-relative <code>.qmd</code> link targets to <code>.md</code></em></p>
+<p>Quarto lets authors mark a block of content for a particular output format—for example, HTML for the website or Markdown for a README. Migration replaces Quarto’s block markers with mdhtml's raw-format fences.</p>
+<p>For example, this Quarto block:</p>
+<div class="vm-code"><pre><code class="language-markdown"><span class="hl-punctuation-special">:::</span> <span class="hl-attribute">{.content-visible when-format="html"}</span>
+&lt;p&gt;Only include this in HTML output.&lt;/p&gt;
+<span class="hl-punctuation-special">:::</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>becomes:</p>
+<div class="vm-code"><pre><code class="language-markdown"><span class="hl-punctuation-special">```</span>{=html}
+&lt;p&gt;Only include this in HTML output.&lt;/p&gt;
+<span class="hl-punctuation-special">```</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>The function changes the surrounding markers, not the content inside them. Quarto’s <code>markdown</code>, <code>commonmark</code>, and <code>md</code> format names all become <code>md</code>. If an HTML block has a <code>style</code> attribute, the function preserves it by wrapping the content in a <code>&lt;div&gt;</code> with that style.</p>
+<p>This conversion changes block markers, not the language of the body. Markdown inside an HTML-targeted block is not converted to HTML. The current helper also does not preserve <code>unless-format</code> conditions. Review these cases before relying on the converted output.</p>
+<hr>
+<h3 id="repl_content_visible">repl_content_visible</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">repl_content_visible</span>(
+    <span class="hl-variable">s</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert Quarto <code>::: {.content-visible when-format=...}</code> to <code>{=md}</code> / <code>{=html}</code></em></p>
+<p>Octavo reads Quarto's frontmatter keys as they are, such as <code>toc-depth</code>, <code>page-layout</code> and <code>categories</code>, so migration leaves them alone. It changes one thing: Octavo shows a page's <code>description</code> under its title, where Quarto shows <code>subtitle</code>, so a <code>subtitle</code>, or a legacy <code>summary</code>, becomes the description. A page that already has a description keeps it, and its <code>subtitle</code> is reported as unsupported.</p>
+<hr>
+<h3 id="repl_frontmatter_keys">repl_frontmatter_keys</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">repl_frontmatter_keys</span>(
+    <span class="hl-variable">s</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Move Quarto's <code>subtitle</code>, or a legacy <code>summary</code>, to the <code>description</code> Octavo shows, unless the page has one</em></p>
+<hr>
+<h3 id="repl_disabled_python">repl_disabled_python</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">repl_disabled_python</span>(
+    <span class="hl-variable">txt</span>, <span class="hl-variable">execution</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Make disabled fences display-only using the execution map</em></p>
+<hr>
+<h3 id="python_execution">python_execution</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">python_execution</span>(
+    <span class="hl-variable">txt</span>, <span class="hl-variable">metadata</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Map original 1-based Python fence lines to whether they remain executable</em></p>
+<hr>
+<h3 id="python_blocks">python_blocks</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">python_blocks</span>(
+    <span class="hl-variable">txt</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Executable Python fences with source line locations; never execute them</em></p>
+<p>Explicit <code>execute.eval: false</code> on a document, or <code>#| eval: false</code> on a Python block, becomes a display-only <code>python</code> fence. A cell's boolean <code>eval</code> overrides the document setting. Non-boolean cell values and execution settings inherited from other files require review. Literal fenced examples are not executable blocks.</p>
+<p><a href="migrate.html#python_execution"><code>python_execution</code></a> maps each Python fence's original line number to whether it remains executable. <a href="migrate.html#repl_disabled_python"><code>repl_disabled_python</code></a> uses that map to change disabled fences and returns the text. Migration reports the executable entries from the same map before other transformations can move lines. It does not execute code or reproduce frozen results.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">disabled</span> <span class="hl-operator">=</span> <span class="hl-string">r"""---
+execute:
+  eval: false
+---
+
+```{python}
+raise RuntimeError("do not run")
+```
+
+```{python}
+#| eval: true
+print("review before building")
+```
+
+````markdown
+```{python}
+#| eval: false
+```
+````
+"""</span>
+<span class="hl-variable">execution</span> <span class="hl-operator">=</span> <span class="hl-function">python_execution</span>(<span class="hl-variable">disabled</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">execution</span>, {<span class="hl-number">6</span>: <span class="hl-constant-builtin">False</span>, <span class="hl-number">10</span>: <span class="hl-constant-builtin">True</span>})
+<span class="hl-variable">converted</span> <span class="hl-operator">=</span> <span class="hl-function">repl_disabled_python</span>(<span class="hl-variable">disabled</span>, <span class="hl-variable">execution</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'```python\nraise RuntimeError'</span> <span class="hl-operator">in</span> <span class="hl-variable">converted</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'```{python}\n#| eval: true'</span> <span class="hl-operator">in</span> <span class="hl-variable">converted</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'````markdown\n```{python}'</span> <span class="hl-operator">in</span> <span class="hl-variable">converted</span>
+<span class="hl-variable">cell_disabled</span> <span class="hl-operator">=</span> <span class="hl-string">'```{python}\n#| eval: false\nprint(1)\n```'</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'```python'</span> <span class="hl-operator">in</span> <span class="hl-function">repl_disabled_python</span>(<span class="hl-variable">cell_disabled</span>, <span class="hl-function">python_execution</span>(<span class="hl-variable">cell_disabled</span>))
+<span class="hl-function">test_eq</span>(<span class="hl-function">repl_disabled_python</span>(<span class="hl-variable">converted</span>, <span class="hl-function">python_execution</span>(<span class="hl-variable">converted</span>)), <span class="hl-variable">converted</span>)
+<span class="hl-function">PrettyString</span>(<span class="hl-variable">converted</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">---
+execute:
+  eval: false
+---
+
+```python
+raise RuntimeError("do not run")
+```
+
+```{python}
+#| eval: true
+print("review before building")
+```
+
+````markdown
+```{python}
+#| eval: false
+```
+````
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<hr>
+<h3 id="report_quarto_controls">report_quarto_controls</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">report_quarto_controls</span>(
+    <span class="hl-variable">p</span>, <span class="hl-variable">metadata</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Report execution and publication decisions separately from unsupported presentation keys</em></p>
+<p>Warnings about code execution and page publication include the affected file’s path. Migration preserves page <code>draft</code> metadata but does not set <code>draft-mode</code>. To use unlinked drafts, explicitly set <code>draft-mode: unlinked</code> in <code>octavo.yml</code> after agreeing on publication behavior. Directory metadata and profiles are reported as unresolved inheritance, not treated as converted settings.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_stdout</span>(<span class="hl-keyword">lambda</span>: <span class="hl-function">report_quarto_controls</span>(<span class="hl-string">'posts/draft.qmd'</span>, {<span class="hl-string">'draft'</span>: <span class="hl-constant-builtin">True</span>}),
+    <span class="hl-string">r'posts/draft.qmd: REVIEW publication:.*'</span>, <span class="hl-variable">regex</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<span class="hl-function">test_stdout</span>(<span class="hl-keyword">lambda</span>: <span class="hl-function">report_quarto_controls</span>(<span class="hl-string">'_quarto.yml'</span>, {<span class="hl-string">'website'</span>: {<span class="hl-string">'draft-mode'</span>: <span class="hl-string">'unlinked'</span>}}),
+    <span class="hl-string">r'_quarto.yml: REVIEW publication:.*unlinked.*'</span>, <span class="hl-variable">regex</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<span class="hl-function">test_stdout</span>(<span class="hl-keyword">lambda</span>: <span class="hl-function">report_quarto_controls</span>(<span class="hl-string">'posts/_metadata.yml'</span>, {<span class="hl-string">'freeze'</span>: <span class="hl-constant-builtin">True</span>}),
+    <span class="hl-string">r'posts/_metadata.yml: REVIEW execution:.*'</span>, <span class="hl-variable">regex</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>The configuration scan collects project profiles and ancestor directory metadata without reading page contents. It does not merge that metadata or choose a publication policy. Page execution diagnostics are produced during conversion, using the original file or Markdown-cell line numbers.</p>
+<hr>
+<h3 id="report_migration_risks">report_migration_risks</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">report_migration_risks</span>(
+    <span class="hl-variable">root</span>, <span class="hl-variable">srcs</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Report project and ancestor configuration without reading page contents</em></p>
+<p><a href="migrate.html#report_page_keys"><code>report_page_keys</code></a> reports frontmatter settings outside Octavo's <code>PAGE_KEYS</code>. Integrations pass <code>extra_keys</code> for settings they consume themselves. <a href="migrate.html#source_frontmatter"><code>source_frontmatter</code></a> reads the metadata from a document or notebook without executing its code. For a notebook it reads the first cell, raw or Markdown, so it also reports notebooks that migration has not yet converted.</p>
+<p>Callers with another source format can pass parsed <code>metadata</code> to <a href="migrate.html#report_page_keys"><code>report_page_keys</code></a>; Octavo then uses the path only to label the diagnostic.</p>
+<hr>
+<h3 id="report_page_keys">report_page_keys</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">report_page_keys</span>(
+    <span class="hl-variable">p</span>, <span class="hl-comment"># Source path used in diagnostics</span>
+    <span class="hl-variable">extra_keys</span>:<span class="hl-type">tuple</span><span class="hl-operator">=</span>(), <span class="hl-comment"># Metadata keys consumed by the calling integration</span>
+    <span class="hl-variable">metadata</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Parsed metadata; otherwise read from the document</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Print frontmatter keys outside Octavo's settings and <code>extra_keys</code></em></p>
+<hr>
+<h3 id="source_frontmatter">source_frontmatter</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">source_frontmatter</span>(
+    <span class="hl-variable">p</span>, <span class="hl-variable">source</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Frontmatter of a document or notebook, optionally using its already-read source</em></p>
+<p>Documentation conversion must not rewrite executable notebook code or discard saved results. <a href="migrate.html#migrate_nb_cells"><code>migrate_nb_cells</code></a> applies the text conversions only to Markdown cells. Code cells and their saved outputs are retained.</p>
+<p><a href="migrate.html#migrate_nb_cells"><code>migrate_nb_cells</code></a> and <a href="migrate.html#migrate_md_file"><code>migrate_md_file</code></a> write a file only when a conversion changes its content.</p>
+<hr>
+<h3 id="migrate_md_file">migrate_md_file</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">migrate_md_file</span>(
+    <span class="hl-variable">path</span>, <span class="hl-variable">procs</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Apply <code>procs</code> to a Markdown, QMD or text file in-place</em></p>
+<hr>
+<h3 id="migrate_nb_cells">migrate_nb_cells</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">migrate_nb_cells</span>(
+    <span class="hl-variable">path</span>, <span class="hl-variable">procs</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Apply <code>procs</code> to all markdown cells in a notebook in-place</em></p>
+<h2 id="navigation-and-configuration">Navigation and configuration</h2>
+<p>Dropdown entries keep their labels and point to the rendered HTML pages.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function">_nav_item</span>(<span class="hl-function-builtin">dict</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">'Help'</span>, <span class="hl-variable">menu</span><span class="hl-operator">=</span>[<span class="hl-function-builtin">dict</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">'Guide'</span>, <span class="hl-variable">href</span><span class="hl-operator">=</span><span class="hl-string">'guide.qmd'</span>)])),
+    <span class="hl-function-builtin">dict</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">'Help'</span>, <span class="hl-variable">children</span><span class="hl-operator">=</span>[<span class="hl-function-builtin">dict</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">'Guide'</span>, <span class="hl-variable">href</span><span class="hl-operator">=</span><span class="hl-string">'guide.html'</span>)]))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Icon names belong to the renderer. Unsupported icons are reported rather than emitted as broken tool links.</p>
+<p>Quarto and Octavo use different settings for navigation bars. Migration converts text links and dropdowns into Octavo navigation links, and icon links into tools. Links to documentation sources are changed to HTML destinations so visitors reach rendered pages. Explicit accessibility labels are preserved. Icons not bundled with Octavo are reported and omitted for manual replacement.</p>
+<p><a href="migrate.html#quarto_sidebar"><code>quarto_sidebar</code></a> converts parsed Quarto sidebar settings into <code>sidebar-links</code>. Pages become links and sections become groups. Entries without text take the page's title at build time. The caller chooses which configuration file supplies the sidebar and passes its path for diagnostic messages. Quarto's <code>auto</code> entries and glob patterns are reported and omitted.</p>
+<hr>
+<h3 id="quarto_sidebar">quarto_sidebar</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">quarto_sidebar</span>(
+    <span class="hl-variable">sb</span>, <span class="hl-variable">path</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert Quarto sidebar settings; use <code>path</code> to identify reported omissions</em></p>
+<p><a href="migrate.html#read_quarto_config"><code>read_quarto_config</code></a> reads a YAML mapping and rejects scalars and lists. Missing or empty files return empty settings.</p>
+<p><a href="migrate.html#quarto_config"><code>quarto_config</code></a> copies supported website and HTML settings into Octavo's flat configuration and converts the navbar. It accepts an optional settings overlay, such as nbdev's generated configuration. The caller handles output paths and adds any result from <a href="migrate.html#quarto_sidebar"><code>quarto_sidebar</code></a>.</p>
+<p>This is not a complete translation of Quarto configuration. Unsupported settings are reported for manual review. In particular, the conversion leaves themes and site CSS to the caller.</p>
+<hr>
+<h3 id="quarto_config">quarto_config</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">quarto_config</span>(
+    <span class="hl-variable">qy</span>, <span class="hl-variable">root</span>, <span class="hl-variable">overrides</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert parsed Quarto settings and optional overlay, reporting omissions under <code>root</code></em></p>
+<hr>
+<h3 id="read_quarto_config">read_quarto_config</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">read_quarto_config</span>(
+    <span class="hl-variable">path</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Read a Quarto YAML mapping; missing or empty files give empty settings</em></p>
+<hr>
+<h3 id="parse_quarto_config">parse_quarto_config</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">parse_quarto_config</span>(
+    <span class="hl-variable">text</span>:<span class="hl-type">str</span>, <span class="hl-variable">path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'_quarto.yml'</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Parse Quarto YAML <code>text</code> into a mapping; empty text gives empty settings</em></p>
+<h2 id="applying-the-migration">Applying the migration</h2>
+<hr>
+<h3 id="migrate_quarto_source">migrate_quarto_source</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">migrate_quarto_source</span>(
+    <span class="hl-variable">path</span>, <span class="hl-variable">procs</span>, <span class="hl-variable">extra_keys</span>:<span class="hl-type">tuple</span><span class="hl-operator">=</span>(), <span class="hl-variable">dest</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert one document or notebook and report risks using the same loaded source</em></p>
+<hr>
+<h3 id="convert_quarto_nb">convert_quarto_nb</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">convert_quarto_nb</span>(
+    <span class="hl-variable">nb</span>, <span class="hl-variable">procs</span>, <span class="hl-variable">path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'notebook.ipynb'</span>, <span class="hl-variable">metadata</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert raw frontmatter and Markdown cells of <code>nb</code> in place, returning whether any cell changed</em></p>
+<p><a href="migrate.html#migrate_quarto_source"><code>migrate_quarto_source</code></a> reads a document or notebook once. Execution diagnostics and fence changes share the same analysis. Notebook Markdown cells use the notebook's frontmatter; code cells and saved outputs are retained. Unsupported page keys are reported from the converted metadata without rereading the file.</p>
+<p>Migration checks rename conflicts and configuration before editing, preserves an existing <code>octavo.yml</code>, and retains <code>_quarto.yml</code> for comparison. Changes are made in place without automatic rollback. Commit or back up the project first.</p>
+<hr>
+<h3 id="migrate_quarto">migrate_quarto</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">migrate_quarto</span>(
+    <span class="hl-variable">path</span>, <span class="hl-comment"># Source directory</span>
+    <span class="hl-variable">config</span>, <span class="hl-comment"># Callable taking the source directory and returning Octavo settings</span>
+    <span class="hl-variable">extra_keys</span>:<span class="hl-type">tuple</span><span class="hl-operator">=</span>(), <span class="hl-comment"># Page metadata keys consumed by the calling integration</span>
+    <span class="hl-variable">extra_moves</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Additional source-to-destination Path pairs; supplied relative paths include `path`</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert sources in place, create missing configuration, and return the rename mapping</em></p>
+<p>The caller supplies a configuration function. It runs after rename-conflict checks and before source changes, and only when <code>octavo.yml</code> is absent. This example uses a source-root Quarto project. nbdev supplies its own function to combine <code>nbdev.yml</code>, a custom sidebar, and project-relative output paths.</p>
+<p><code>extra_moves</code> maps source Paths to destination Paths, using filesystem paths just like the returned rename map. These pairs join document renames for conflict checks, link updates, and renaming. Extra files outside the document formats are not read or converted.</p>
+<hr>
+<h3 id="quarto_project_config">quarto_project_config</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">quarto_project_config</span>(
+    <span class="hl-variable">root</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert a source-root Quarto project's settings, output directory and sidebar</em></p>
+<hr>
+<h3 id="quarto_project_cfg">quarto_project_cfg</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">quarto_project_cfg</span>(
+    <span class="hl-variable">qy</span>, <span class="hl-variable">root</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert parsed Quarto settings <code>qy</code> into Octavo settings, output directory and sidebar</em></p>
+<p>Without an explicit Quarto output directory, migration leaves <code>output</code> unset. Choose a destination before building; migration does not invent one beside or beneath the sources. Without a Quarto sidebar, standalone migration disables Octavo's generated sidebar. An explicit sidebar remains enabled; <code>sidebar: false</code> remains disabled. nbdev supplies its own output and navigation policy.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">for</span> <span class="hl-variable">sidebar</span> <span class="hl-operator">in</span> (<span class="hl-constant-builtin">None</span>, <span class="hl-constant-builtin">False</span>, {<span class="hl-string">'contents'</span>: [<span class="hl-string">'guide.qmd'</span>]}):
+    <span class="hl-variable">website</span> <span class="hl-operator">=</span> {<span class="hl-string">'title'</span>: <span class="hl-string">'My Blog Title'</span>}
+    <span class="hl-keyword">if</span> <span class="hl-variable">sidebar</span> <span class="hl-operator">is</span><span class="hl-operator"> </span><span class="hl-operator">not</span> <span class="hl-constant-builtin">None</span>: <span class="hl-variable">website</span>[<span class="hl-string">'sidebar'</span>] <span class="hl-operator">=</span> <span class="hl-variable">sidebar</span>
+    <span class="hl-variable">cfg</span> <span class="hl-operator">=</span> <span class="hl-function">quarto_project_cfg</span>({<span class="hl-string">'project'</span>: {<span class="hl-string">'type'</span>: <span class="hl-string">'website'</span>}, <span class="hl-string">'website'</span>: <span class="hl-variable">website</span>})
+    <span class="hl-keyword">assert</span> <span class="hl-string">'output'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">cfg</span>
+    <span class="hl-function">test_eq</span>(<span class="hl-variable">cfg</span>[<span class="hl-string">'sidebar'</span>], <span class="hl-function-builtin">isinstance</span>(<span class="hl-variable">sidebar</span>, <span class="hl-variable">dict</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Migration preserves an explicit Quarto output directory for review, including an incompatible nested destination such as <code>public</code>. A build rejects overlapping source/output directories. Choose a separate destination rather than silently relocating the published site.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function">quarto_project_cfg</span>({<span class="hl-string">'project'</span>: {<span class="hl-string">'output-dir'</span>: <span class="hl-string">'public'</span>}, <span class="hl-string">'website'</span>: {<span class="hl-string">'title'</span>: <span class="hl-string">'My Blog Title'</span>}})[<span class="hl-string">'output'</span>], <span class="hl-string">'public'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>The notebook below contains a saved result and code that must not execute during migration.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">migration_tmp</span> <span class="hl-operator">=</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>()
+<span class="hl-variable">root</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">migration_tmp</span>.<span class="hl-property">name</span>)<span class="hl-operator">/</span><span class="hl-string">'docs'</span>
+<span class="hl-variable">root</span>.<span class="hl-property">mkdir</span>()
+(<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'_quarto.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'''project:
+  output-dir: ../_site
+website:
+  title: Demo
+  sidebar:
+    contents:
+      - guide.qmd
+'''</span>)
+(<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">r"""---
+subtitle: A guide
+execute:
+  eval: false
+---
+
+[Notebook](index.ipynb)
+
+```{python}
+raise RuntimeError("do not run")
+```
+"""</span>)
+<span class="hl-variable">code</span> <span class="hl-operator">=</span> <span class="hl-function">mk_cell</span>(<span class="hl-string">'raise RuntimeError("do not run")'</span>)
+<span class="hl-variable">code</span>.<span class="hl-property">outputs</span> <span class="hl-operator">=</span> [<span class="hl-function-builtin">dict</span>(<span class="hl-variable">output_type</span><span class="hl-operator">=</span><span class="hl-string">'stream'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'stdout'</span>, <span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">'Saved result\n'</span>)]
+<span class="hl-variable">book</span> <span class="hl-operator">=</span> <span class="hl-function">new_nb</span>([<span class="hl-function">mk_cell</span>(<span class="hl-variable">disabled</span><span class="hl-operator">+</span><span class="hl-string">'\n[Guide](guide.qmd)'</span>, <span class="hl-string">'markdown'</span>), <span class="hl-variable">code</span>])
+<span class="hl-function">write_nb</span>(<span class="hl-variable">book</span>, <span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'index.ipynb'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Migration renames the guide and moves its subtitle into the description. Execution diagnostics include the notebook's explicitly enabled block at its original line number. The converted display-only blocks are not reported as executable.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-function">capture_output</span>() <span class="hl-keyword">as</span> <span class="hl-variable">migration_report</span>: <span class="hl-variable">moves</span> <span class="hl-operator">=</span> <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">root</span>, <span class="hl-variable">quarto_project_config</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">moves</span>, {<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>: <span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>})
+<span class="hl-function">test_eq</span>(<span class="hl-function">source_frontmatter</span>(<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>)[<span class="hl-string">'description'</span>], <span class="hl-string">'A guide'</span>)
+<span class="hl-variable">guide</span> <span class="hl-operator">=</span> (<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>).<span class="hl-property">read_text</span>()
+<span class="hl-keyword">assert</span> <span class="hl-string">'```python\nraise RuntimeError("do not run")'</span> <span class="hl-operator">in</span> <span class="hl-variable">guide</span>
+<span class="hl-function">test_eq</span>(<span class="hl-function">python_blocks</span>(<span class="hl-variable">guide</span>), [])
+<span class="hl-keyword">assert</span> <span class="hl-string">f'</span><span class="hl-punctuation-special">{</span><span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">"index.ipynb"</span><span class="hl-punctuation-special">}</span><span class="hl-string">:10 (Markdown cell 1)'</span> <span class="hl-operator">in</span> <span class="hl-variable">migration_report</span>.<span class="hl-property">stdout</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">f'</span><span class="hl-punctuation-special">{</span><span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">"index.ipynb"</span><span class="hl-punctuation-special">}</span><span class="hl-string">:6 (Markdown cell 1)'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">migration_report</span>.<span class="hl-property">stdout</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">f'</span><span class="hl-punctuation-special">{</span><span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">"guide.qmd"</span><span class="hl-punctuation-special">}</span><span class="hl-string">:9:'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">migration_report</span>.<span class="hl-property">stdout</span>
+<span class="hl-function">PrettyString</span>(<span class="hl-variable">migration_report</span>.<span class="hl-property">stdout</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/guide.qmd: REVIEW execution: check inherited settings, cell overrides and frozen results before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/guide.md: Octavo ignores execute
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb: REVIEW execution: check inherited settings, cell overrides and frozen results before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb:10 (Markdown cell 1): REVIEW execution: Python block remains executable; approve before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb: Octavo ignores execute
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Notebook Markdown links change, while executable code and saved outputs remain intact.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">migrated</span> <span class="hl-operator">=</span> <span class="hl-function">read_nb</span>(<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'index.ipynb'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">migrated</span>.<span class="hl-property">cells</span>[<span class="hl-number">0</span>].<span class="hl-property">source</span>, <span class="hl-variable">converted</span><span class="hl-operator">+</span><span class="hl-string">'\n[Guide](guide.md)'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">migrated</span>.<span class="hl-property">cells</span>[<span class="hl-number">1</span>].<span class="hl-property">source</span>, <span class="hl-variable">code</span>.<span class="hl-property">source</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">migrated</span>.<span class="hl-property">cells</span>[<span class="hl-number">1</span>].<span class="hl-property">outputs</span>, <span class="hl-variable">code</span>.<span class="hl-property">outputs</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Quarto notebooks usually keep frontmatter in a raw first cell. Migration converts it to Markdown, the only form Octavo reads, and converts its keys like any other frontmatter.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">post</span> <span class="hl-operator">=</span> <span class="hl-function">new_nb</span>([<span class="hl-function">mk_cell</span>(<span class="hl-string">'---\ntitle: Post\n---'</span>, <span class="hl-string">'raw'</span>), <span class="hl-function">mk_cell</span>(<span class="hl-string">'Text.'</span>, <span class="hl-string">'markdown'</span>)])
+<span class="hl-keyword">with</span> <span class="hl-function">capture_output</span>() <span class="hl-keyword">as</span> <span class="hl-variable">fm_report</span>: <span class="hl-keyword">assert</span> <span class="hl-function">convert_quarto_nb</span>(<span class="hl-variable">post</span>, [<span class="hl-variable">repl_frontmatter_keys</span>], <span class="hl-string">'post.ipynb'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">post</span>.<span class="hl-property">cells</span>[<span class="hl-number">0</span>].<span class="hl-property">cell_type</span>, <span class="hl-string">'markdown'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-function">frontmatter</span>(<span class="hl-variable">post</span>.<span class="hl-property">cells</span>[<span class="hl-number">0</span>].<span class="hl-property">source</span>)[<span class="hl-number">0</span>][<span class="hl-string">'title'</span>], <span class="hl-string">'Post'</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'converted raw frontmatter cell'</span> <span class="hl-operator">in</span> <span class="hl-variable">fm_report</span>.<span class="hl-property">stdout</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>A second migration has no files to rename and preserves the existing Octavo configuration.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">before</span> <span class="hl-operator">=</span> (<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">read_text</span>()
+<span class="hl-function">test_eq</span>(<span class="hl-function">migrate_quarto</span>(<span class="hl-variable">root</span>, <span class="hl-variable">quarto_project_config</span>), {})
+<span class="hl-function">test_eq</span>((<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">read_text</span>(), <span class="hl-variable">before</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">yaml</span>.<span class="hl-property">safe_load</span>(<span class="hl-variable">before</span>)[<span class="hl-string">'title'</span>], <span class="hl-string">'Demo'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/guide.md: REVIEW execution: check inherited settings, cell overrides and frozen results before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/guide.md: Octavo ignores execute
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb: REVIEW execution: check inherited settings, cell overrides and frozen results before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb:10 (Markdown cell 1): REVIEW execution: Python block remains executable; approve before building.
+/var/folders/0h/5ktbjhg17ns6j8zgdsgvzvy80000gn/T/tmpcayj3e6o/docs/index.ipynb: Octavo ignores execute
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>The source-root configuration keeps the output directory relative to the project and converts explicit sidebar entries to HTML links.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">cfg</span> <span class="hl-operator">=</span> <span class="hl-variable">yaml</span>.<span class="hl-property">safe_load</span>(<span class="hl-variable">before</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">cfg</span>[<span class="hl-string">'output'</span>], <span class="hl-string">'../_site'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">cfg</span>[<span class="hl-string">'sidebar-links'</span>], [{<span class="hl-string">'href'</span>: <span class="hl-string">'guide.html'</span>}])
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">migration_tmp</span>.<span class="hl-property">cleanup</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Callers can supply additional renames. Their contents are not converted, but document links follow the new filenames. Existing destinations are rejected before source changes.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">root</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>)
+    (<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'{}'</span>)
+    <span class="hl-variable">old</span>,<span class="hl-variable">new</span> <span class="hl-operator">=</span> <span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'old.bin'</span>,<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'new.bin'</span>
+    <span class="hl-variable">old</span>.<span class="hl-property">write_bytes</span>(<span class="hl-string">b'opaque payload'</span>)
+    <span class="hl-variable">new</span>.<span class="hl-property">touch</span>()
+    (<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'[Asset](old.bin)'</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">FileExistsError</span>): <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">root</span>, <span class="hl-variable">quarto_project_config</span>, <span class="hl-variable">extra_moves</span><span class="hl-operator">=</span>{<span class="hl-variable">old</span>:<span class="hl-variable">new</span>})
+    <span class="hl-function">test_eq</span>((<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">read_text</span>(), <span class="hl-string">'[Asset](old.bin)'</span>)
+    <span class="hl-variable">new</span>.<span class="hl-property">unlink</span>()
+    <span class="hl-variable">moves</span> <span class="hl-operator">=</span> <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">root</span>, <span class="hl-variable">quarto_project_config</span>, <span class="hl-variable">extra_moves</span><span class="hl-operator">=</span>{<span class="hl-variable">old</span>:<span class="hl-variable">new</span>})
+    <span class="hl-function">test_eq</span>(<span class="hl-variable">moves</span>[<span class="hl-variable">old</span>], <span class="hl-variable">new</span>)
+    <span class="hl-function">test_eq</span>(<span class="hl-variable">new</span>.<span class="hl-property">read_bytes</span>(), <span class="hl-string">b'opaque payload'</span>)
+    <span class="hl-function">test_eq</span>((<span class="hl-variable">root</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>).<span class="hl-property">read_text</span>(), <span class="hl-string">'[Asset](new.bin)'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>A destination collision must stop migration before an existing file can be overwritten.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">p</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>)
+    (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'page.qmd'</span>).<span class="hl-property">touch</span>()
+    (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'page.md'</span>).<span class="hl-property">touch</span>()
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">FileExistsError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'page.md'</span>): <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">p</span>, <span class="hl-variable">quarto_project_config</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Malformed YAML must fail before any source rename. This differs from a valid YAML value of the wrong type.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">p</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>)
+    (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'# Guide'</span>)
+    (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'_quarto.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'website: [invalid'</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-variable">yaml</span>.<span class="hl-property">YAMLError</span>): <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">p</span>, <span class="hl-variable">quarto_project_config</span>)
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">exists</span>() <span class="hl-operator">and</span> <span class="hl-operator">not</span> (<span class="hl-variable">p</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>).<span class="hl-property">exists</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Valid YAML is not always valid configuration. Lists, booleans, and numbers must fail before source changes, whether they came from Quarto or an existing Octavo configuration.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">for</span> <span class="hl-variable">invalid</span> <span class="hl-operator">in</span> (<span class="hl-string">'[]'</span>, <span class="hl-string">'false'</span>, <span class="hl-string">'0'</span>):
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">ValueError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'mapping'</span>): <span class="hl-function">parse_cfg</span>(<span class="hl-variable">invalid</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">ValueError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'mapping'</span>): <span class="hl-function">parse_quarto_config</span>(<span class="hl-variable">invalid</span>)
+<span class="hl-keyword">with</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>() <span class="hl-keyword">as</span> <span class="hl-variable">d</span>:
+    <span class="hl-variable">nbs</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">d</span>)
+    (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'# Guide'</span>)
+    (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'_quarto.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'website:\n  title: Demo\n'</span>)
+    (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'[]'</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">ValueError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'mapping'</span>): <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">nbs</span>, <span class="hl-variable">quarto_project_config</span>)
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">exists</span>() <span class="hl-operator">and</span> (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'_quarto.yml'</span>).<span class="hl-property">exists</span>()
+    (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">unlink</span>()
+    (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'_quarto.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'[]'</span>)
+    <span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">ValueError</span>, <span class="hl-variable">contains</span><span class="hl-operator">=</span><span class="hl-string">'mapping'</span>): <span class="hl-function">migrate_quarto</span>(<span class="hl-variable">nbs</span>, <span class="hl-variable">quarto_project_config</span>)
+    <span class="hl-keyword">assert</span> (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'guide.qmd'</span>).<span class="hl-property">exists</span>() <span class="hl-operator">and</span> <span class="hl-operator">not</span> (<span class="hl-variable">nbs</span><span class="hl-operator">/</span><span class="hl-string">'guide.md'</span>).<span class="hl-property">exists</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h2 id="command-line">Command line</h2>
+<hr>
+<h3 id="octavo_migrate_quarto">octavo_migrate_quarto</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">octavo_migrate_quarto</span>(
+    <span class="hl-variable">path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>, <span class="hl-comment"># Source directory containing `_quarto.yml` or `octavo.yml`</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert a Quarto project to Octavo in place; commit or back up first</em></p>
+<p><code>octavo-migrate-quarto [path]</code> calls <a href="migrate.html#octavo_migrate_quarto"><code>octavo_migrate_quarto</code></a>; the source path defaults to the current directory. See <code>octavo-migrate-quarto --help</code> for usage and the instructions below for the migration workflow.</p>
+<p>The command does not merge Quarto profiles or <code>metadata-files</code>, interpret <code>project.render</code>, migrate render scripts, or update deployment workflows.</p>
+<h2 id="migration-instructions-share-this-with-your-ai">Migration instructions (share this with your AI)</h2>
+<p>Help me migrate this Quarto site to Octavo. Investigate technical questions yourself. Ask me before changing source files, running project code, removing existing behavior, or publishing. If you discover work outside the agreed plan, explain it and ask for permission before proceeding.</p>
+<p>For an nbdev project, follow nbdev’s migration instructions and use <code>nbdev-migrate-octavo</code> instead of the standalone command below.</p>
+<h3 id="inspect-the-project-without-changing-files">1. Inspect the project without changing files</h3>
+<p>Find the source root: the directory containing <code>_quarto.yml</code>.</p>
+<p>Read the files that contribute settings:</p>
+<ul>
+<li><code>_quarto.yml</code>.</li>
+<li>Project profiles named <code>_quarto-&lt;profile&gt;.yml</code>. Identify which profiles the build and deployment commands select.</li>
+<li>Configuration files referenced through <code>metadata-files</code>.</li>
+<li>Directory <code>_metadata.yml</code> files.</li>
+<li>Page frontmatter.</li>
+</ul>
+<p>Read build scripts and deployment workflows. Identify the current output directory, public URL, and any deployment subpath, such as <code>/blog/</code>.</p>
+<p>Use the checks in steps 4 and 6 to identify which parts of the site need attention.</p>
+<h3 id="agree-on-the-changes-and-save-the-original-site">2. Agree on the changes and save the original site</h3>
+<p>Before changing files, explain the proposed migration and ask for approval. Identify:</p>
+<ul>
+<li>Which files will change.</li>
+<li>Whether any project code needs to run.</li>
+<li>Whether the site uses drafts, how Quarto currently handles them, and whether Octavo's unlinked behavior meets the publication requirements.</li>
+<li>Where Octavo will write the built site.</li>
+<li>Any existing features you expect the migration not to preserve.</li>
+</ul>
+<p>Commit or back up all inputs, including needed untracked files. Migration edits sources in place and has no automatic rollback. Keeping <code>_quarto.yml</code> does not make the converted sources usable by Quarto.</p>
+<p>Save a complete copy of the Quarto-rendered site for comparison, including assets, search files, and feeds. Keep this copy outside both the source directory and the proposed output directory.</p>
+<p>If the Quarto site needs rebuilding, inspect its execution settings and obtain approval before running project code. Record any existing build failures.</p>
+<h3 id="convert-the-sources-and-review-the-changes">3. Convert the sources and review the changes</h3>
+<p>Run:</p>
+<div class="vm-code"><pre><code class="language-bash"><span class="hl-function-call">octavo-migrate-quarto</span> <span class="hl-variable-parameter">/path/to/site</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>You can omit the path when running from the source root.</p>
+<p>The command:</p>
+<ul>
+<li>Renames <code>.qmd</code> documents to <code>.md</code> and updates references to them.</li>
+<li>Changes Markdown-copy links from <code>.html.md</code> to <code>.md</code>.</li>
+<li>Converts Quarto conditional block markers.</li>
+<li>Moves <code>subtitle</code>, or a legacy <code>summary</code>, to <code>description</code> when the page has no description.</li>
+<li>Preserves notebook code cells and saved outputs.</li>
+<li>Converts a raw frontmatter cell at the start of a notebook to Markdown, the only form Octavo reads.</li>
+<li>Creates <code>octavo.yml</code> if it is missing. Existing Octavo configuration is left unchanged.</li>
+<li>Copies an explicit Quarto output directory. If none is specified, it leaves <code>output</code> unset.</li>
+<li>Converts explicit sidebar entries. If Quarto has no sidebar, it disables Octavo’s generated sidebar.</li>
+</ul>
+<p>It does not merge profiles or included configuration files, port render scripts, or update deployment workflows.</p>
+<p>Save the migration command’s output and review the changed files. Filename replacements also affect examples and prose, not just links. Check that those edits still make sense.</p>
+<p><strong>Callout titles.</strong> Octavo ignores <code>title="..."</code> on a callout. Write the title as a heading on the callout’s first line.</p>
+<p><strong>Figure numbers.</strong> Octavo numbers every captioned figure. Remove numbers typed into captions, such as <code>Fig 1.</code></p>
+<h3 id="resolve-execution-publication-and-configuration-before-building">4. Resolve execution, publication, and configuration before building</h3>
+<p>Investigate each <code>REVIEW</code> message from the migration command.</p>
+<p><strong>Decide which code may run</strong></p>
+<p>Inspect Python fences, notebooks, and the <code>execute</code>, <code>eval</code>, <code>freeze</code>, and cache settings that apply to them. Include settings inherited from project profiles, included files, and directory metadata.</p>
+<p>Octavo executes Markdown <code>{python}</code> blocks during builds. It displays their output rather than their source.</p>
+<p>The migrator changes Python fences with an explicit document or cell <code>eval: false</code> into display-only <code>python</code> fences. It does not resolve inherited settings or reproduce frozen results.</p>
+<p>The migrator does not remove the <code>#|</code> lines from a fence it converts, and Octavo shows them as code. Remove each <code>#|</code> line from those fences. For a block that had <code>code-fold</code>, write the fold in the fence's info string, after the language: <code>python {data-code-fold="true" data-code-summary="Show the code"}</code>. <code>data-code-fold="show"</code> starts the panel open. After building, search the rendered pages for <code>#|</code>.</p>
+<p>Octavo does not support Quarto’s <code>freeze</code> setting. For pages using <code>freeze</code>, identify which published results would need to be preserved and propose how to retain them. Review each <code>REVIEW execution</code> message. Before building, identify which Python blocks Octavo will run and ask me to approve running them.</p>
+<p><strong>Decide which files may be published</strong></p>
+<p>Check for <code>draft</code>, <code>website.drafts</code>, and <code>website.draft-mode</code>, including settings inherited from directory metadata and profiles. Report the affected pages and their Quarto behavior. Ask how to proceed before building; do not silently publish drafts or replace their settings with exclusions.</p>
+<p>Octavo supports page-local <code>draft: true</code> with <code>draft-mode: unlinked</code> in <code>octavo.yml</code>. These pages remain public through their HTML, Markdown, and alias URLs but are omitted from generated navigation, listings, feeds, sitemap, and site search. Authored content links remain unchanged. Draft status does not disable code execution.</p>
+<p>Migration preserves page <code>draft</code> metadata but does not copy <code>website.draft-mode</code> or resolve <code>website.drafts</code>, profiles, or inherited draft metadata. With approval, set unlinked mode explicitly and put <code>draft: true</code> on each affected page. Without that mode, drafts remain discoverable. Draft status does not inherit from directory indexes. The <code>gone</code> and <code>visible</code> modes, Draft banner, and preview-visible override are not supported.</p>
+<p>Octavo publishes visible files beneath the source root. It omits paths with any component beginning with <code>.</code> or <code>_</code>. If we agree to exclude particular files, use source-relative <code>exclude</code> globs. Check drafts, private notes, generators, and other files that must not be published. Excluding a directory excludes its contents.</p>
+<p>Removing a page from navigation does not make it private. Do not assume Quarto’s <code>project.render</code> selection carries over.</p>
+<p><strong>Check the converted settings</strong></p>
+<p>Compare <code>octavo.yml</code> with the original configuration, including profiles, <code>metadata-files</code>, and directory <code>_metadata.yml</code> files.</p>
+<p>Check author names and URLs, dates, categories, title banners, descriptions, social cards, and preview images. Preserve structured metadata such as author dictionaries. Do not flatten it merely to make a build succeed.</p>
+<p>Report unsupported values as well as unknown keys. For each setting that needs manual conversion, explain the replacement or the behavior that will be lost.</p>
+<p><strong>Confirm the output directory</strong></p>
+<p>Octavo builds replace the output directory. That directory must not contain the sources or sit inside them, even under a hidden directory.</p>
+<p>If <code>output</code> is missing or overlaps the sources, ask me to approve a separate destination. Do not silently relocate the site.</p>
+<p>For sources in <code>docs/</code>, this YAML setting writes to a sibling directory:</p>
+<div class="vm-code"><pre><code class="language-yaml">output: ../_site
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>YAML <code>output</code> paths are relative to <code>octavo.yml</code>. Explicit Python output paths and CLI <code>--output</code> paths are relative to the working directory.</p>
+<p><strong>Update build and deployment commands</strong></p>
+<p>Review pre-build and post-build hooks, render scripts, and generated assets. The standalone migrator does not port them.</p>
+<p>Update CI commands, hosting previews, and publish directories within the agreed scope. Inspect HTML includes and external scripts before adapting them. Octavo’s <code>js</code> setting loads scripts as modules; check whether existing scripts depend on non-module behavior.</p>
+<h3 id="build-and-run-project-checks">5. Build and run project checks</h3>
+<p>After execution is approved and the checks above are resolved, run:</p>
+<div class="vm-code"><pre><code class="language-bash"><span class="hl-function-call">octavo-build</span> <span class="hl-variable-parameter">/path/to/site</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Search for remaining <code>.qmd</code> references in generators, tests, workflows, documentation, and saved outputs. Update references that should point to converted files. Run the project’s existing tests.</p>
+<h3 id="compare-the-built-site-with-the-quarto-copy">6. Compare the built site with the Quarto copy</h3>
+<p>Compare the generated HTML, Markdown, assets, file lists, and feeds. Record whether each difference is an existing problem, an agreed change, or a regression.</p>
+<p>Markdown copies keep the meaning of the source but not its exact spelling: expect escaped punctuation, changed blank lines, and maths written as <code>$\displaystyle …$</code>.</p>
+<p>Serve the saved Quarto site separately from:</p>
+<div class="vm-code"><pre><code class="language-bash"><span class="hl-function-call">octavo-preview</span> <span class="hl-variable-parameter">/path/to/site</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Confirm which directory each server serves. Test the deployment subpath, not only <code>/</code>. For a site published at <code>username.github.io/repositoryname</code>, test under <code>/repositoryname/</code>. Check the site at desktop and phone widths.</p>
+<p>Use the following checks for features present on this site.</p>
+<p><strong>Navigation and links</strong></p>
+<p>Compare both sides of the navbar, dropdowns, icons, footer, favicon, sidebar order, and anchors. Test images and search from both the homepage and a nested article.</p>
+<p>Replace dropped automatic or glob-based sidebar entries with explicit links.</p>
+<p>Where the Quarto site has no sidebar, use <code>sidebar: false</code> site-wide for a blog or on the blog directory index within a documentation site. Check which descendant pages inherit the setting.</p>
+<p>Test historical aliases at the actual host, including extensionless URLs. For the folder form Quarto used (<code>x/index.html</code>), write an extensionless alias with a trailing slash, such as <code>/x/</code>. Markdown-copy URLs change from <code>.html.md</code> to <code>.md</code>; the migration does not create redirects. List changed URLs and agree on any redirects.</p>
+<p><strong>Fonts, colors, and page layout</strong></p>
+<p>First compare font families and sizes, header backgrounds, text colors, and link colors. Keep these adjustments separate from changes to columns or grids. Ask before redesigning the layout.</p>
+<p>Prefer a small stylesheet using Octavo’s header and prose variables. Inspect the rendered HTML before adapting selectors. Quarto’s site-level CSS is not carried over automatically; page <code>css</code> still applies. CSS paths are source-root-relative without a leading <code>/</code>. Check stylesheet references on both the homepage and a nested article.</p>
+<p>Octavo has no Bootstrap or Quarto compatibility layer. Replace markup that depends on them with site-specific classes and CSS rather than loading the old stylesheet wholesale.</p>
+<p>Quarto’s <code>article</code> and <code>full</code> layouts, <code>.column-page</code>, and <code>.column-screen-inset-right</code> need manual replacements. Use <code>page-layout: custom</code> for hand-built pages where appropriate.</p>
+<p>Octavo keeps Quarto’s <code>fig-align</code> on the image without applying it. Centre those images with <code>img[fig-align="center"] { display: block; margin-inline: auto; }</code>.</p>
+<p>Compare wide content, columns, tables, callouts, collapsible blocks, title areas, light and dark themes, and mobile layouts. Check table-of-contents depth on ordinary and custom pages.</p>
+<p><strong>Conditional content and embedded features</strong></p>
+<p>Inspect every converted <code>when-format</code> and <code>unless-format</code> block in both HTML and Markdown output. The migrator does not reliably preserve exclusion conditions.</p>
+<p>Markdown inside an HTML-only block is not converted to HTML. Convert the body manually where needed and use a raw <code>{=html}</code> block for the resulting HTML.</p>
+<p>Search for <code>{{&lt;</code> and replace unsupported shortcodes, including include and video shortcodes. Check embedded media, bibliography files, citations, footnotes, and cross-references on representative pages.</p>
+<p><strong>Citations.</strong> Octavo does not read the <code>bibliography</code> frontmatter key. For each page that sets it, remove the key and add the works the page cites as a bibliography at the end of the page, keeping their citation keys. Follow mdhtml's documentation on citations and bibliographies. Rewrite any Quarto citations that mdhtml's syntax does not support. Warn me about changed pages so I can manually review.</p>
+<p><strong>Listings, drafts, and feeds</strong></p>
+<p>Check listing order, author display, dates, images, and category filtering.</p>
+<p>Listing pages show category filters in place of a table of contents and ignore <code>toc</code>. Do not add <code>toc: false</code> to a listing index for this reason: descendants inherit it and lose their tables of contents.</p>
+<p>Verify that output files contain only pages approved for publication. Unlinked drafts must remain accessible through their HTML, Markdown, and alias URLs but absent from generated navigation, listings, category counts, sitemap, site search, and feeds. Check authored links separately: Octavo leaves links to drafts in page content unchanged. Verify that excluded files are absent.</p>
+<p>Compare RSS entries and whether they contain full or partial articles. Test social previews using the public <code>site-url</code>. Listing thumbnails use each page's <code>image</code>, falling back to its first non-embedded body image. Social previews use the same fallback when no page or site preview image is configured. Set a page's <code>image</code> explicitly when its thumbnail and preview should use a different image. For a listing page without its own image, Quarto uses the first card thumbnail whose filename contains <code>preview</code>, <code>feature</code>, <code>cover</code> or <code>thumbnail</code> as the preview image. Octavo never takes previews from card thumbnails. Compare the migrated homepage's <code>og:image</code> with the live site's. To keep the live site's image, set <code>image</code> in <code>octavo.yml</code> to its path from the source root, such as <code>image: posts/flying-thumbnail.png</code>.</p>
+<p><strong>Scripts and maths</strong></p>
+<p>Test adapted HTML includes and external scripts in the browser.</p>
+<p>Migration sets <code>math: dollars</code>. Check rendered maths and escape literal dollar signs near maths as <code>\$</code>.</p>
+<h3 id="report-the-result-before-publishing">7. Report the result before publishing</h3>
+<p>Fix differences within the agreed scope, rebuild, and repeat the affected checks. Ask before accepting a loss of behavior or extending the work.</p>
+<p>Report:</p>
+<ul>
+<li>Changes made.</li>
+<li>Builds, tests, and browser checks actually run.</li>
+<li>Remaining differences from the Quarto site.</li>
+<li>Settings or features not converted.</li>
+<li>Decisions still needing my approval.</li>
+</ul>
+<p>Keep the saved Quarto site and original configuration until I review the migration. Before proposing removal of unused Quarto files, check that no workflow still uses them. Obtain approval before publishing.</p>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

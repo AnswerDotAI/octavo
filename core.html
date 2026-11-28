@@ -1,0 +1,855 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>core - octavo</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.6em; }
+pre { padding: 0.8em 1em; border-radius: 0.4em; overflow-x: auto; background: light-dark(#f6f8fa, #161b22); }
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+:not(pre) > code { padding: 0.1em 0.3em; border-radius: 0.3em; background: light-dark(#f0f1f3, #22272e); }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid light-dark(#d0d7de, #30363d); padding: 0.3em 0.6em; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid light-dark(#d0d7de, #30363d); }
+figure { margin: 1.5em 0; }
+figcaption { font-size: 0.9em; opacity: 0.8; }
+img { max-width: 100%; }
+table.frontmatter { font-size: 0.85em; }
+table.frontmatter th, table.frontmatter td { border: none; padding: 0.1em 1em 0.1em 0; }
+table.frontmatter th { text-align: left; font-weight: 600; opacity: 0.65; }
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"><link rel="stylesheet" href="_octavo/octavo.css"><link rel="stylesheet" href="pagefind/pagefind-component-ui.css"><script type="module">
+const scriptUrl = new URL("pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="_octavo/octavo.js"></script><meta name="description" content="Convert notebook content and Markdown to HTML and GitHub-flavored Markdown">
+</head>
+<body>
+<header class="site-header"><a href="index.html">octavo</a><div class="site-tools"><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="index.html">octavo</a></li><li><a href="cli.html">cli</a></li><li><a href="core.html" aria-current="page">core</a></li><li><a href="migrate.html">migrate</a></li><li><a href="pages.html">pages</a></li><li><a href="site.html">site</a></li><li><a href="theme.html">theme</a></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#notebook-to-md">Notebook to md</a><ol><li><a href="#msg2md">msg2md</a></li><li><a href="#dlg2md">dlg2md</a></li></ol></li><li><a href="#md-to-doc">Md to Doc</a><ol><li><a href="#doc">Doc</a></li><li><a href="#snake_keys">snake_keys</a></li><li><a href="#md2doc">md2doc</a></li></ol></li><li><a href="#page-title">Page title</a><ol><li><a href="#cat_hash">cat_hash</a></li><li><a href="#authors">authors</a></li><li><a href="#author_name">author_name</a></li><li><a href="#fmt_date">fmt_date</a></li><li><a href="#dashes">dashes</a></li><li><a href="#doc.header">Doc.header</a></li></ol></li><li><a href="#rewriting-links">Rewriting links</a><ol><li><a href="#relink">relink</a></li></ol></li><li><a href="#rendering-html">Rendering HTML</a><ol><li><a href="#rendered">Rendered</a></li><li><a href="#doc.to_html">Doc.to_html</a></li><li><a href="#first_image">first_image</a></li></ol></li><li><a href="#trimming-the-table-of-contents">Trimming the table of contents</a><ol><li><a href="#trim_toc">trim_toc</a></li></ol></li><li><a href="#exporting-gfm">Exporting GFM</a><ol><li><a href="#doc.to_gfm">Doc.to_gfm</a></li></ol></li><li><a href="#code-folding">Code folding</a></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="core.md">View as Markdown</a></div></aside><main class="prose"><header class="title-block"><h1>core</h1><p class="description">Convert notebook content and Markdown to HTML and GitHub-flavored Markdown</p></header><!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><p>Use <code>octavo.core</code> to turn a document’s Markdown into article HTML or GitHub-flavored Markdown. For notebook content, first convert the cells and their saved outputs to Markdown. This conversion does not run the notebook.</p>
+<p>Parse the Markdown once, then render either format:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">doc</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">"# Installation\n\nRun `pip install -e .`."</span>)
+<span class="hl-variable">html</span> <span class="hl-operator">=</span> <span class="hl-variable">doc</span>.<span class="hl-property">to_html</span>()
+<span class="hl-variable">markdown</span> <span class="hl-operator">=</span> <span class="hl-variable">doc</span>.<span class="hl-property">to_gfm</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><code>html.html</code> contains the article HTML. <code>html.toc</code> contains a separate table of contents that a page layout can place beside the article. <code>markdown</code> contains the GitHub-flavored Markdown text.</p>
+<p>YAML frontmatter supplies page metadata such as <code>title</code> and <code>description</code>. HTML rendering adds these above the article. Markdown export retains the frontmatter.</p>
+<p>This module converts document content. Reading source directories, building navigation, and writing the website belong to <code>octavo.pages</code> and <code>octavo.site</code>.</p>
+<h2 id="notebook-to-md">Notebook to md</h2>
+<hr>
+<h3 id="msg2md">msg2md</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">msg2md</span>(
+    <span class="hl-variable">m</span>, <span class="hl-comment"># The message to render</span>
+    <span class="hl-variable">lang</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'python'</span>, <span class="hl-comment"># Language for the code fence</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Render a message as document Markdown, applying publishing directives</em></p>
+<p><a href="core.html#msg2md"><code>msg2md</code></a> applies code-cell publishing directives without executing code. <code>include: false</code> omits the cell. <code>echo: false</code> hides its source, and <code>output: false</code> hides its saved outputs. Notes, raw messages, and prompt/reply pairs retain aidialog's Markdown rendering.</p>
+<p>Code-cell publishing supports these directives:</p>
+<table>
+<thead>
+<tr><th>Directive</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>include: false</code></td><td>Omit the entire cell.</td></tr>
+<tr><td><code>echo: false</code></td><td>Omit the source.</td></tr>
+<tr><td><code>output: false</code></td><td>Omit saved outputs.</td></tr>
+<tr><td><code>output: asis</code></td><td>Insert saved output as text without output fences.</td></tr>
+<tr><td><code>code-*</code></td><td>Add <code>data-code-*</code> attributes to the source fence.</td></tr>
+</tbody>
+</table>
+<p>Directives can appear in <code>#|</code> lines or in <code>nbdev</code> cell metadata. <a href="core.html#msg2md"><code>msg2md</code></a> removes directive lines from the published source. It never executes code. <code>eval: false</code> therefore does not hide an existing saved output.</p>
+<p>By default, the Markdown contains both the source and its saved output. These examples print the generated Markdown rather than render it.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">shown</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'8*8'</span>, <span class="hl-variable">output</span><span class="hl-operator">:=</span><span class="hl-function">code_output</span>(<span class="hl-string">'64'</span>)))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">shown</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">```python
+8*8
+```
+
+::: output
+```output
+64
+```
+:::
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Use <code>echo: false</code> to publish the saved output without its source.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">hidden_code</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'#| echo: false\n8*8'</span>, <span class="hl-variable">output</span>))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">hidden_code</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">::: output
+```output
+64
+```
+:::
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Use <code>output: false</code> to publish the source without its saved output. This example sets the directive through cell metadata.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">source_only</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'8*8'</span>, <span class="hl-variable">output</span>, <span class="hl-variable">meta</span><span class="hl-operator">=</span>{<span class="hl-string">'nbdev'</span>: {<span class="hl-string">'output'</span>: <span class="hl-string">'false'</span>}}))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">source_only</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">```python
+8*8
+```
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Use <code>include: false</code> to omit both source and output. The converter returns <code>None</code> for an omitted cell.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">omitted</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'#| include: false\n8*8'</span>, <span class="hl-variable">output</span>))
+<span class="hl-function">test_eq</span>(<span class="hl-variable">omitted</span>, <span class="hl-constant-builtin">None</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Use <code>output: asis</code> when saved text contains Markdown to include in the document. Combine it with <code>echo: false</code> to show only that Markdown.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">asis</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'#| echo: false\n#| output: asis\nprint("**Result:** 64")'</span>, <span class="hl-function">code_output</span>(<span class="hl-string">'**Result:** 64'</span>)))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">asis</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">**Result:** 64
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>An <code>asis</code> cell inserts its saved outputs in notebook order. Consecutive writes to the same stream join into one block of text. Each rich display contributes its preferred format. Markdown and plain text become document prose. Images become Markdown images. An HTML display becomes a <code>{=html}</code> block for the HTML page, followed by its plain-text version in a <code>{=md}</code> block for the Markdown copy. This cell displays two links as HTML, as <code>rich.print</code> does in a notebook:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">html_link</span> <span class="hl-operator">=</span> <span class="hl-keyword">lambda</span> <span class="hl-variable">u</span>: {<span class="hl-string">'output_type'</span>: <span class="hl-string">'display_data'</span>, <span class="hl-string">'metadata'</span>: {}, <span class="hl-string">'data'</span>: {<span class="hl-string">'text/html'</span>: <span class="hl-string">f'&lt;a href="</span><span class="hl-punctuation-special">{</span><span class="hl-variable">u</span><span class="hl-punctuation-special">}</span><span class="hl-string">"&gt;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">u</span><span class="hl-punctuation-special">}</span><span class="hl-string">&lt;/a&gt;'</span>, <span class="hl-string">'text/plain'</span>: <span class="hl-string">f'Link: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">u</span><span class="hl-punctuation-special">}</span><span class="hl-string">'</span>}}
+<span class="hl-variable">links</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'#| echo: false\n#| output: asis\nshow_links()'</span>, [<span class="hl-function">html_link</span>(<span class="hl-string">'https://github.com'</span>), <span class="hl-function">html_link</span>(<span class="hl-string">'https://nbsanity.com'</span>)]))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">links</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">```{=html}
+&lt;a href="https://github.com"&gt;https://github.com&lt;/a&gt;
+```
+
+```{=md}
+Link: https://github.com
+```
+
+```{=html}
+&lt;a href="https://nbsanity.com"&gt;https://nbsanity.com&lt;/a&gt;
+```
+
+```{=md}
+Link: https://nbsanity.com
+```
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Use <code>code-fold</code> to put source code in a collapsible panel and <code>code-summary</code> to name the panel. <a href="core.html#msg2md"><code>msg2md</code></a> carries these settings as fence attributes for the document renderer. It removes directive comments from the displayed code and escapes attribute values.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">code_md</span> <span class="hl-operator">=</span> <span class="hl-function">msg2md</span>(<span class="hl-function">Message</span>(<span class="hl-string">'#| code-fold: show\n#| code-summary: Setup\nx=1'</span>))
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">code_md</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">```python {data-code-fold="show" data-code-summary="Setup"}
+x=1
+```
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<hr>
+<h3 id="dlg2md">dlg2md</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">dlg2md</span>(
+    <span class="hl-variable">d</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Render a dialog as document Markdown, fencing code in the notebook's language</em></p>
+<p><a href="core.html#dlg2md"><code>dlg2md</code></a> joins the rendered messages with blank lines and ends the document with a newline. It includes every message unless a code cell's publishing directives exclude it.</p>
+<p>Code fences use the notebook's kernel language, from <code>kernelspec.language</code> or else <code>language_info.name</code>, and fall back to <code>python</code>. Quarto does the same, so a notebook running a non-Python kernel keeps its language class in HTML, such as <code>language-bpl</code>, and its fence label in Markdown. Here the dialog's notebook metadata names the BPL kernel:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">bpl_md</span> <span class="hl-operator">=</span> <span class="hl-function">dlg2md</span>(<span class="hl-function">Dialog</span>([<span class="hl-function">Message</span>(<span class="hl-string">'1 2 3+4'</span>, <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-function">code_output</span>(<span class="hl-string">'5 6 7'</span>))], <span class="hl-variable">meta</span><span class="hl-operator">=</span>{<span class="hl-string">'kernelspec'</span>: {<span class="hl-string">'name'</span>: <span class="hl-string">'bpl'</span>, <span class="hl-string">'language'</span>: <span class="hl-string">'bpl'</span>}}))
+<span class="hl-keyword">assert</span> <span class="hl-variable">bpl_md</span>.<span class="hl-property">startswith</span>(<span class="hl-string">'```bpl\n1 2 3+4\n```'</span>)
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">bpl_md</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">```bpl
+1 2 3+4
+```
+
+::: output
+```output
+5 6 7
+```
+:::
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="md-to-doc">Md to Doc</h2>
+<p><a href="core.html#md2doc"><code>md2doc</code></a> separates YAML frontmatter from the Markdown body. A <a href="core.html#doc"><code>Doc</code></a> stores the parsed settings in <code>meta</code> and the original frontmatter text in <code>fm</code>. Keeping the original text preserves its formatting when exporting Markdown.</p>
+<p><code>body</code> retains the source Markdown. <code>frag</code> contains the parsed MDHTML used for HTML export. Code folds are prepared separately for each output without modifying <code>body</code>.</p>
+<hr>
+<h3 id="doc">Doc</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">Doc</span>(
+    <span class="hl-variable">body</span>:<span class="hl-type">str</span>, <span class="hl-comment"># The original Markdown body, without frontmatter</span>
+    <span class="hl-variable">frag</span>:<span class="hl-type">str</span>, <span class="hl-comment"># The document as mdhtml</span>
+    <span class="hl-variable">meta</span>:<span class="hl-type">dict</span>, <span class="hl-comment"># Parsed YAML frontmatter</span>
+    <span class="hl-variable">fm</span>:<span class="hl-type">str</span>, <span class="hl-comment"># The frontmatter block as the author wrote it; empty where there was none</span>
+    <span class="hl-variable">warnings</span>:<span class="hl-type">list</span>, <span class="hl-comment"># Whatever mdhtml reported while parsing</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>A document’s source Markdown, parsed mdhtml, metadata, and warnings</em></p>
+<p>Settings are written with hyphens, as in Quarto: <code>toc-depth</code>, <code>open-graph</code>, <code>image-alt</code>. Python names can't contain a hyphen, so <a href="core.html#snake_keys"><code>snake_keys</code></a> replaces each <code>-</code> in a key with <code>_</code>, at every level, before Octavo reads the settings. Code then reads <code>meta['toc_depth']</code>, or <code>o.toc_depth</code>, and takes <code>toc_depth=2</code> as a keyword argument. Values don't change.</p>
+<hr>
+<h3 id="snake_keys">snake_keys</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">snake_keys</span>(
+    <span class="hl-variable">o</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em><code>o</code> with each <code>-</code> in the keys of its dicts replaced by <code>_</code>, at every level</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">settings</span> <span class="hl-operator">=</span> <span class="hl-function">snake_keys</span>({<span class="hl-string">'toc-depth'</span>: <span class="hl-number">2</span>, <span class="hl-string">'open-graph'</span>: {<span class="hl-string">'image-alt'</span>: <span class="hl-string">'A chart'</span>}, <span class="hl-string">'nav-links'</span>: [{<span class="hl-string">'text'</span>: <span class="hl-string">'Docs'</span>, <span class="hl-string">'href'</span>: <span class="hl-string">'docs.html'</span>}]})
+<span class="hl-function">test_eq</span>(<span class="hl-variable">settings</span>, {<span class="hl-string">'toc_depth'</span>: <span class="hl-number">2</span>, <span class="hl-string">'open_graph'</span>: {<span class="hl-string">'image_alt'</span>: <span class="hl-string">'A chart'</span>}, <span class="hl-string">'nav_links'</span>: [{<span class="hl-string">'text'</span>: <span class="hl-string">'Docs'</span>, <span class="hl-string">'href'</span>: <span class="hl-string">'docs.html'</span>}]})
+<span class="hl-variable">settings</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'toc_depth': 2,
+ 'open_graph': {'image_alt': 'A chart'},
+ 'nav_links': [{'text': 'Docs', 'href': 'docs.html'}]}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>A key spelt both ways results in the last one winning:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function">snake_keys</span>({<span class="hl-string">'toc-depth'</span>: <span class="hl-number">2</span>, <span class="hl-string">'toc_depth'</span>: <span class="hl-number">3</span>}),{<span class="hl-string">'toc_depth'</span>:<span class="hl-number">3</span>})
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<hr>
+<h3 id="md2doc">md2doc</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">md2doc</span>(
+    <span class="hl-variable">md</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Markdown, with optional YAML frontmatter</span>
+    <span class="hl-variable">math</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'brackets'</span>, <span class="hl-comment"># Inline maths syntax: `brackets` for `\(…\)`, or `dollars` to also read `$…$`</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Parse Markdown <code>md</code> to a <a href="core.html#doc"><code>Doc</code></a>, retaining its source and preparing code folds for HTML</em></p>
+<p>Put a page’s <code>title</code> and <code>description</code> in YAML frontmatter when they need to appear in navigation or listings. Octavo renders them above the article. Start the body with prose and use headings for its sections.</p>
+<p>For nbdev notebooks, nbdev converts the opening <code># title</code> and <code>&gt; description</code> into frontmatter before Octavo reads the document.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">sample</span> <span class="hl-operator">=</span> <span class="hl-string">"""---
+title: config
+description: Configuring nbdev and bootstrapping notebook export
+order: 3
+---
+
+Configuration lives in `pyproject.toml`, and [export](04_export.md) reads it.
+
+## Reading config
+
+`get_config` walks up from the current directory until it finds one.
+
+### Search order
+
+Each directory from the current one to the root, taking the first hit.
+
+## Writing config
+
+`nbdev-create-config` writes a starting one.
+"""</span>
+<span class="hl-variable">res</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-variable">sample</span>)
+<span class="hl-variable">res</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">Doc(config: 405 chars, 0 warnings)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Parsed YAML preserves value types. In this example, <code>order</code> is the integer <code>3</code>.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-variable">res</span>.<span class="hl-property">meta</span>[<span class="hl-string">'title'</span>], <span class="hl-string">'config'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">res</span>.<span class="hl-property">meta</span>[<span class="hl-string">'order'</span>], <span class="hl-number">3</span>)
+<span class="hl-variable">res</span>.<span class="hl-property">meta</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'title': 'config',
+ 'description': 'Configuring nbdev and bootstrapping notebook export',
+ 'order': 3}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Inline maths uses <code>\(…\)</code> by default, and display maths <code>$$…$$</code>. Pass <code>math='dollars'</code> to also read <code>$…$</code> as inline maths, as Pandoc and Quarto do. The default leaves a single <code>$</code> in prose, such as a price, as text.</p>
+<p>With <code>dollars</code>, a price and maths in the same paragraph can merge into one maths span, because the price's <code>$</code> opens it. Write <code>\$</code> for a literal dollar sign there.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">area</span> <span class="hl-operator">=</span> <span class="hl-string">'The area is $r^2$.'</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'class="math inline"'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-function">md2doc</span>(<span class="hl-variable">area</span>).<span class="hl-property">frag</span>
+<span class="hl-function">test_eq</span>(<span class="hl-function">md2doc</span>(<span class="hl-variable">area</span>, <span class="hl-variable">math</span><span class="hl-operator">=</span><span class="hl-string">'dollars'</span>).<span class="hl-property">frag</span>.<span class="hl-property">count</span>(<span class="hl-string">'class="math inline"'</span>), <span class="hl-number">1</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-function">md2doc</span>(<span class="hl-string">r'It costs \$5, and the area is $r^2$.'</span>, <span class="hl-variable">math</span><span class="hl-operator">=</span><span class="hl-string">'dollars'</span>).<span class="hl-property">frag</span>.<span class="hl-property">count</span>(<span class="hl-string">'class="math inline"'</span>), <span class="hl-number">1</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><a href="core.html#md2doc"><code>md2doc</code></a> replaces <code>--</code> in prose with an en dash, <code>---</code> with an em dash, and <code>...</code> with an ellipsis, as Pandoc and Quarto do. It leaves code, link addresses and maths as the author typed them.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">dashed</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">'Pages 3--5 cover setup---run `octavo-build --output _site`...\n'</span>).<span class="hl-property">frag</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'Pages 3–5 cover setup—run &lt;code&gt;octavo-build --output _site&lt;/code&gt;…'</span> <span class="hl-operator">in</span> <span class="hl-variable">dashed</span>
+<span class="hl-variable">dashed</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><code>fm</code> retains the original frontmatter block, including its line breaks and spelling.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">assert</span> <span class="hl-variable">sample</span>.<span class="hl-property">startswith</span>(<span class="hl-variable">res</span>.<span class="hl-property">fm</span>)
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">res</span>.<span class="hl-property">fm</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">---
+title: config
+description: Configuring nbdev and bootstrapping notebook export
+order: 3
+---
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="page-title">Page title</h2>
+<p><a href="core.html#fmt_date"><code>fmt_date</code></a> and <a href="core.html#authors"><code>authors</code></a> format frontmatter values for title blocks, listing cards and feeds. An author is a name or a <code>{name, url}</code> dict; with <code>links=True</code> the result is escaped HTML.</p>
+<hr>
+<h3 id="cat_hash">cat_hash</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">cat_hash</span>(
+    <span class="hl-variable">t</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<hr>
+<h3 id="authors">authors</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">authors</span>(
+    <span class="hl-variable">meta</span>, <span class="hl-variable">links</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<hr>
+<h3 id="author_name">author_name</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">author_name</span>(
+    <span class="hl-variable">a</span>, <span class="hl-variable">links</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Name of author <code>a</code>, a string or <code>{name, url}</code> dict; with <code>links</code>, escaped HTML linking to <code>url</code></em></p>
+<hr>
+<h3 id="fmt_date">fmt_date</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">fmt_date</span>(
+    <span class="hl-variable">d</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Format an ISO date such as <code>2023-12-12</code> for display, returning other values unchanged</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function">fmt_date</span>(<span class="hl-string">'2023-12-12'</span>), <span class="hl-string">'December 12, 2023'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-function">fmt_date</span>(<span class="hl-string">'Spring 2023'</span>), <span class="hl-string">'Spring 2023'</span>)
+<span class="hl-function">authors</span>({<span class="hl-string">'author'</span>: [<span class="hl-string">'Author One'</span>, {<span class="hl-string">'name'</span>: <span class="hl-string">'Author Two'</span>, <span class="hl-string">'url'</span>: <span class="hl-string">'https://example.com'</span>}]}, <span class="hl-variable">links</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'Author One, &lt;a href="https://example.com"&gt;Author Two&lt;/a&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>A frontmatter <code>title</code> is plain text that the Markdown parser never reads. <a href="core.html#dashes"><code>dashes</code></a> makes the same three replacements in plain text, and Octavo applies it to every page title it shows.</p>
+<hr>
+<h3 id="dashes">dashes</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">dashes</span>(
+    <span class="hl-variable">s</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em><code>s</code> with <code>--</code>, <code>---</code> and <code>...</code> replaced by an en dash, an em dash and an ellipsis</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">llms_title</span> <span class="hl-operator">=</span> <span class="hl-function">dashes</span>(<span class="hl-string">'/llms.txt---a proposal for 2024--25...'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">llms_title</span>, <span class="hl-string">'/llms.txt—a proposal for 2024–25…'</span>)
+<span class="hl-variable">llms_title</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><a href="core.html#doc.header"><code>Doc.header</code></a> renders the frontmatter title as an <code>&lt;h1&gt;</code>, followed by any categories, the description, and a list of authors and the publication date. Fields missing from the frontmatter are left out. Without a title it returns an empty string, so a Markdown file can supply its own heading instead. Pass <code>listing</code>, the URL of a listing page, to make each category a link that opens that listing filtered to the category. The title is plain text with <a href="core.html#dashes"><code>dashes</code></a> applied. The description is rendered as Markdown, the same way listing cards render it, so links, emphasis and code work in it.</p>
+<hr>
+<h3 id="doc.header">Doc.header</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">header</span>(
+    <span class="hl-variable">listing</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># URL of the listing page whose category filter the labels link to; plain labels if None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>HTML title block with categories, description, authors and date, or an empty string without a title</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">res</span>.<span class="hl-property">header</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;header class="title-block"&gt;&lt;h1&gt;config&lt;/h1&gt;&lt;p class="description"&gt;Configuring nbdev and bootstrapping notebook export&lt;/p&gt;&lt;/header&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">post</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">'---\ntitle: R&amp;D notes---week 3\ncategories: [news, "C#"]\nauthor: [{name: Author One, url: "https://example.com"}, Author Two]\ndate: 2023-12-12\n---\nBody\n'</span>)
+<span class="hl-variable">h</span> <span class="hl-operator">=</span> <span class="hl-variable">post</span>.<span class="hl-property">header</span>(<span class="hl-variable">listing</span><span class="hl-operator">=</span><span class="hl-string">'../index.html'</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;a class="title-category" href="../index.html#category=C%23"&gt;C#&lt;/a&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">h</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;dt&gt;Authors&lt;/dt&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">h</span> <span class="hl-operator">and</span> <span class="hl-string">'&lt;time datetime="2023-12-12"&gt;December 12, 2023&lt;/time&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">h</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;h1&gt;R&amp;amp;D notes—week 3&lt;/h1&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">h</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;span class="title-category"&gt;news&lt;/span&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">post</span>.<span class="hl-property">header</span>()
+<span class="hl-variable">h</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;header class="title-block"&gt;&lt;h1&gt;R&amp;amp;D notes&lt;/h1&gt;&lt;p class="title-categories"&gt;&lt;a class="title-category" href="../index.html#category=news"&gt;news&lt;/a&gt;&lt;a class="title-category" href="../index.html#category=C%23"&gt;C#&lt;/a&gt;&lt;/p&gt;&lt;dl class="title-meta"&gt;&lt;div&gt;&lt;dt&gt;Authors&lt;/dt&gt;&lt;dd&gt;&lt;a href="https://example.com"&gt;Author One&lt;/a&gt;, Author Two&lt;/dd&gt;&lt;/div&gt;&lt;div&gt;&lt;dt&gt;Published&lt;/dt&gt;&lt;dd&gt;&lt;time datetime="2023-12-12"&gt;December 12, 2023&lt;/time&gt;&lt;/dd&gt;&lt;/div&gt;&lt;/dl&gt;&lt;/header&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">desc</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">'---\ntitle: Notes\ndescription: Introducing [ModernBERT](https://example.com/m), *fast* &amp; `x&lt;y`\n---\n'</span>).<span class="hl-property">header</span>()
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;p class="description"&gt;Introducing &lt;a href="https://example.com/m"&gt;ModernBERT&lt;/a&gt;, &lt;em&gt;fast&lt;/em&gt; &amp;amp; &lt;code&gt;x&amp;lt;y&lt;/code&gt;&lt;/p&gt;'</span> <span class="hl-operator">in</span> <span class="hl-variable">desc</span>
+<span class="hl-variable">desc</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>This document supplies <code># Hand written</code> in its body. Octavo adds no separate title block.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">plain</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">"# Hand written\n\nNo frontmatter here.\n"</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">plain</span>.<span class="hl-property">header</span>(), <span class="hl-string">''</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">plain</span>.<span class="hl-property">fm</span>, <span class="hl-string">''</span>)
+<span class="hl-variable">plain</span>.<span class="hl-property">frag</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;h1&gt;Hand written&lt;/h1&gt;\n&lt;p&gt;No frontmatter here.&lt;/p&gt;\n'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="rewriting-links">Rewriting links</h2>
+<p>Source links need to point to published files. For example, a link to <code>guide.ipynb</code> should point to <code>guide.html</code> in the website.</p>
+<p><a href="core.html#relink"><code>relink</code></a> applies a callable to each link and image address. Return a replacement string to change an address, or <code>None</code> to keep it. <code>octavo.site</code> supplies a callable that looks up page destinations.</p>
+<hr>
+<h3 id="relink">relink</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">relink</span>(
+    <span class="hl-variable">frag</span>:<span class="hl-type">str</span>, <span class="hl-comment"># A document as MDHTML</span>
+    <span class="hl-variable">link</span>, <span class="hl-comment"># Address -&gt; replacement, or None to keep it</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Rewrite every link and image address in <code>frag</code> through <code>link</code></em></p>
+<p>A dictionary’s <code>get</code> method works as the callable. Listed addresses are replaced; unlisted ones, such as the external URL below, remain unchanged.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">where</span> <span class="hl-operator">=</span> {<span class="hl-string">'a.md'</span>:<span class="hl-string">'a.html'</span>, <span class="hl-string">'i.png'</span>:<span class="hl-string">'assets/i.png'</span>}
+<span class="hl-function">relink</span>(<span class="hl-string">'&lt;p&gt;&lt;a href="a.md"&gt;a&lt;/a&gt; &lt;a href="https://x.com"&gt;x&lt;/a&gt; &lt;img src="i.png"&gt;&lt;/p&gt;'</span>, <span class="hl-variable">where</span>.<span class="hl-property">get</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;p&gt;&lt;a href="a.html"&gt;a&lt;/a&gt; &lt;a href="https://x.com"&gt;x&lt;/a&gt; &lt;img src="assets/i.png"&gt;&lt;/p&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="rendering-html">Rendering HTML</h2>
+<p><a href="core.html#doc.to_html"><code>Doc.to_html</code></a> renders the article and its table of contents. It returns a <a href="core.html#rendered"><code>Rendered</code></a> object with separate <code>html</code>, <code>toc</code>, and <code>warnings</code> attributes. Separating the article from the table of contents lets the page layout place them in different columns.</p>
+<p>Use <code>str(result)</code> or an f-string to insert the article HTML into a page. Use the named attributes to access the table of contents and warnings.</p>
+<hr>
+<h3 id="rendered">Rendered</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">Rendered</span>(
+    <span class="hl-variable">html</span>:<span class="hl-type">str</span>, <span class="hl-comment"># The document as HTML, title block included, contents removed</span>
+    <span class="hl-variable">toc</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Table of contents as a `nav` element; empty where the document has no headings</span>
+    <span class="hl-variable">warnings</span>:<span class="hl-type">list</span>, <span class="hl-comment"># Whatever mdhtml reported while parsing and lowering</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Rendered article HTML, table of contents, and warnings</em></p>
+<hr>
+<h3 id="doc.to_html">Doc.to_html</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">to_html</span>(
+    <span class="hl-variable">link</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-operator">**</span><span class="hl-variable">kwargs</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Render HTML with an optional link-rewriting callable; pass <code>kwargs</code> to <code>mdhtml2html</code></em></p>
+<p>HTML contains only the document body. Callers place <code>doc.header()</code> where their layout needs it.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">rend</span> <span class="hl-operator">=</span> <span class="hl-variable">res</span>.<span class="hl-property">to_html</span>()
+<span class="hl-keyword">assert</span> <span class="hl-string">'&lt;header class="title-block"&gt;'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">rend</span>.<span class="hl-property">html</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'title: config'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">rend</span>.<span class="hl-property">html</span>
+<span class="hl-keyword">assert</span> <span class="hl-operator">not</span> <span class="hl-variable">rend</span>.<span class="hl-property">html</span>.<span class="hl-property">startswith</span>(<span class="hl-string">'&lt;nav'</span>)
+<span class="hl-variable">rend</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">Rendered(463 chars, 0 warnings)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p><a href="core.html#rendered"><code>Rendered</code></a> supports string conversion, but not string slicing. Access <code>.html</code> to work with the article as a string, or <code>.toc</code> for its table of contents.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-string">f'&lt;main&gt;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">rend</span><span class="hl-punctuation-special">}</span><span class="hl-string">&lt;/main&gt;'</span>, <span class="hl-string">f'&lt;main&gt;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">rend</span><span class="hl-string">.</span><span class="hl-property">html</span><span class="hl-punctuation-special">}</span><span class="hl-string">&lt;/main&gt;'</span>)
+<span class="hl-keyword">with</span> <span class="hl-function">expect_fail</span>(<span class="hl-constructor">TypeError</span>): <span class="hl-variable">rend</span>[:<span class="hl-number">10</span>]
+<span class="hl-variable">rend</span>.<span class="hl-property">toc</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;nav class="toc"&gt;&lt;ol&gt;&lt;li&gt;&lt;a href="#reading-config"&gt;Reading config&lt;/a&gt;&lt;ol&gt;&lt;li&gt;&lt;a href="#search-order"&gt;Search order&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#writing-config"&gt;Writing config&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/nav&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Link replacements apply to one export. A subsequent export without the callable still uses the original address.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">linked</span> <span class="hl-operator">=</span> <span class="hl-variable">res</span>.<span class="hl-property">to_html</span>(<span class="hl-variable">link</span><span class="hl-operator">=</span>{<span class="hl-string">'04_export.md'</span>:<span class="hl-string">'export.html'</span>}.<span class="hl-property">get</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'href="export.html"'</span> <span class="hl-operator">in</span> <span class="hl-variable">linked</span>.<span class="hl-property">html</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'href="04_export.md"'</span> <span class="hl-operator">in</span> <span class="hl-variable">res</span>.<span class="hl-property">to_html</span>().<span class="hl-property">html</span>
+<span class="hl-variable">linked</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">Rendered(462 chars, 0 warnings)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>A margin note, Quarto's <code>::: {.column-margin}</code>, is about the block written before it. <a href="core.html#doc.to_html"><code>Doc.to_html</code></a> puts that block and its notes in a <code>margin-group</code>, with the notes in a <code>margin-notes</code> box, so the stylesheet can place them beside the top of the block. Consecutive notes share one group. The order of the text is unchanged, and notes inside other blocks are left where they are.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">noted</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-string">'Tools reach the outside world.\n\n::: {.column-margin}\nA first note.\n:::\n\n::: {.column-margin}\nA second note.\n:::\n\nThe next paragraph.\n'</span>).<span class="hl-property">to_html</span>().<span class="hl-property">html</span>
+<span class="hl-variable">group</span>,<span class="hl-variable">after</span> <span class="hl-operator">=</span> <span class="hl-function">mdhtml2dom</span>(<span class="hl-variable">noted</span>).<span class="hl-property">element_children</span>
+<span class="hl-function">test_eq</span>(<span class="hl-variable">group</span>.<span class="hl-property">attrs</span>[<span class="hl-string">'class'</span>], <span class="hl-string">'margin-group'</span>)
+<span class="hl-function">test_eq</span>([<span class="hl-variable">o</span>.<span class="hl-property">name</span> <span class="hl-keyword">for</span> <span class="hl-variable">o</span> <span class="hl-operator">in</span> <span class="hl-variable">group</span>.<span class="hl-property">element_children</span>], [<span class="hl-string">'p'</span>, <span class="hl-string">'div'</span>])
+<span class="hl-function">test_eq</span>(<span class="hl-function-builtin">len</span>(<span class="hl-variable">group</span>.<span class="hl-property">element_children</span>[<span class="hl-number">1</span>].<span class="hl-property">element_children</span>), <span class="hl-number">2</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">after</span>.<span class="hl-property">to_text</span>(), <span class="hl-string">'The next paragraph.'</span>)
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">noted</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<hr>
+<h3 id="first_image">first_image</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">first_image</span>(
+    <span class="hl-variable">html</span>:<span class="hl-type">str</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>The first image source in article HTML, excluding embedded data URLs</em></p>
+<p><a href="core.html#first_image"><code>first_image</code></a> selects the first non-embedded image from rendered article HTML, including figures and raw HTML. It skips <code>data:</code> images and returns <code>None</code> if there is no usable image. These examples cover the Markdown image forms used by blog posts. Image attributes do not affect the source, and encoded spaces remain encoded.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">image_examples</span> <span class="hl-operator">=</span> {<span class="hl-string">'./hero%20image.png'</span>: <span class="hl-string">'![](./hero%20image.png)'</span>,
+    <span class="hl-string">'chart.png'</span>: <span class="hl-string">'![A chart](chart.png){width=400}'</span>,
+    <span class="hl-string">'./figures/plot.png'</span>: <span class="hl-string">'![](./figures/plot.png){fig-align="center"}'</span>,
+    <span class="hl-string">'images/puzzle.gif'</span>: <span class="hl-string">'![](images/puzzle.gif){width=88% fig-align="center"}'</span>,
+    <span class="hl-string">'raw.png'</span>: <span class="hl-string">'&lt;img src="data:image/png;base64,abc"&gt;&lt;figure&gt;&lt;img src="raw.png"&gt;&lt;/figure&gt;'</span>}
+<span class="hl-variable">selected</span> <span class="hl-operator">=</span> [<span class="hl-function">first_image</span>(<span class="hl-function">md2doc</span>(<span class="hl-string">f'</span><span class="hl-punctuation-special">{</span><span class="hl-variable">body</span><span class="hl-punctuation-special">}</span><span class="hl-string">\n\n![](later.png)'</span>).<span class="hl-property">to_html</span>().<span class="hl-property">html</span>) <span class="hl-keyword">for</span> <span class="hl-variable">body</span> <span class="hl-operator">in</span> <span class="hl-variable">image_examples</span>.<span class="hl-property">values</span>()]
+<span class="hl-function">test_eq</span>(<span class="hl-variable">selected</span>, <span class="hl-function-builtin">list</span>(<span class="hl-variable">image_examples</span>))
+<span class="hl-function">test_eq</span>(<span class="hl-function">first_image</span>(<span class="hl-variable">rend</span>.<span class="hl-property">html</span>), <span class="hl-constant-builtin">None</span>)
+<span class="hl-variable">selected</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">['./hero%20image.png',
+ 'chart.png',
+ './figures/plot.png',
+ 'images/puzzle.gif',
+ 'raw.png']
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="trimming-the-table-of-contents">Trimming the table of contents</h2>
+<p>Limit the table of contents when a page has more subsection detail than readers need in the sidebar. <a href="core.html#trim_toc"><code>trim_toc</code></a> keeps the requested number of nested list levels. A depth of <code>1</code> shows top-level entries; <code>None</code> leaves the table unchanged.</p>
+<hr>
+<h3 id="trim_toc">trim_toc</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">trim_toc</span>(
+    <span class="hl-variable">toc</span>:<span class="hl-type">str</span>, <span class="hl-variable">depth</span>:<span class="hl-type">int</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Limit a table of contents to <code>depth</code> nested levels, or retain all when None</em></p>
+<p>Depth <code>1</code> retains “Reading config” but removes its “Search order” subsection. A depth larger than the existing nesting leaves all entries visible.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">flat</span> <span class="hl-operator">=</span> <span class="hl-function">trim_toc</span>(<span class="hl-variable">rend</span>.<span class="hl-property">toc</span>, <span class="hl-number">1</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'Reading config'</span> <span class="hl-operator">in</span> <span class="hl-variable">flat</span> <span class="hl-operator">and</span> <span class="hl-string">'Search order'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">flat</span>
+<span class="hl-function">test_eq</span>(<span class="hl-function">trim_toc</span>(<span class="hl-variable">rend</span>.<span class="hl-property">toc</span>, <span class="hl-number">9</span>), <span class="hl-variable">rend</span>.<span class="hl-property">toc</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-function">trim_toc</span>(<span class="hl-variable">rend</span>.<span class="hl-property">toc</span>), <span class="hl-variable">rend</span>.<span class="hl-property">toc</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-function">trim_toc</span>(<span class="hl-string">''</span>, <span class="hl-number">1</span>), <span class="hl-string">''</span>)
+<span class="hl-variable">flat</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'&lt;nav class="toc"&gt;&lt;ol&gt;&lt;li&gt;&lt;a href="#reading-config"&gt;Reading config&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="#writing-config"&gt;Writing config&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/nav&gt;'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="exporting-gfm">Exporting GFM</h2>
+<p><a href="core.html#doc.to_gfm"><code>Doc.to_gfm</code></a> converts Markdown extensions into GitHub-flavored Markdown and restores the original frontmatter. It prepares code folds from <code>body</code> on each export.</p>
+<p>The output is written from the parsed document, so it keeps the document's meaning but not always its exact spelling. Expect small differences such as escaped punctuation (<code>A\_name</code>), changed blank lines, and display maths inside a paragraph written as <code>$\displaystyle …$</code>. This suits READMEs, which must render on GitHub, and the <code>.md</code> copies of pages read by AI tools. An optional <code>link</code> callable replaces inline link and image destinations.</p>
+<hr>
+<h3 id="doc.to_gfm">Doc.to_gfm</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">to_gfm</span>(
+    <span class="hl-variable">link</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Export GFM with original frontmatter and optional link rewriting</em></p>
+<p>Here, the notebook link changes to <code>guide.md#part</code>. The frontmatter, code fence, math delimiters, and other text remain unchanged.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">source_md</span> <span class="hl-operator">=</span> <span class="hl-string">r'''---
+title: GFM export
+---
+
+A_name links to [the guide](guide.ipynb#part) and [the web](https://example.com).
+
+```python
+items = ["a_b"]
+```
+
+\[x_1 + y_2\]
+'''</span>
+<span class="hl-variable">link</span> <span class="hl-operator">=</span> {<span class="hl-string">'guide.ipynb#part'</span>:<span class="hl-string">'guide.md#part'</span>}.<span class="hl-property">get</span>
+<span class="hl-variable">gfm</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-variable">source_md</span>).<span class="hl-property">to_gfm</span>(<span class="hl-variable">link</span><span class="hl-operator">=</span><span class="hl-variable">link</span>)
+<span class="hl-keyword">assert</span> <span class="hl-string">'guide.md#part'</span> <span class="hl-operator">in</span> <span class="hl-variable">gfm</span> <span class="hl-operator">and</span> <span class="hl-string">'guide.ipynb'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">gfm</span>
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">gfm</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">---
+title: GFM export
+---
+A\_name links to [the guide](guide.md#part) and [the web](https://example.com).
+
+```python
+items = ["a_b"]
+```
+
+$\displaystyle x_1 + y_2$
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="code-folding">Code folding</h2>
+<p>Quarto has a <code>code-fold</code> directive which octavo supports. <code>code-fold</code> puts the source in a disclosure panel, while saved output stays outside it. <code>code-summary</code> supplies the panel label, defaulting to “Code”.</p>
+<p>Use <code>code-fold: show</code> to start expanded. Here is a “Setup” panel with its output below:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">source</span> <span class="hl-operator">=</span> <span class="hl-function">Message</span>(<span class="hl-string">'#| code-fold: show\n#| code-summary: Setup\n1 + 1'</span>, <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-function">code_output</span>(<span class="hl-string">'2'</span>))
+<span class="hl-variable">folded_doc</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-function">dlg2md</span>(<span class="hl-function">Dialog</span>(<span class="hl-variable">messages</span><span class="hl-operator">=</span>[<span class="hl-variable">source</span>])))
+<span class="hl-function">display</span>(<span class="hl-function">HTML</span>(<span class="hl-variable">folded_doc</span>.<span class="hl-property">to_html</span>().<span class="hl-property">html</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<details class="code-fold" data-panel="" data-disclosure="open" open="">
+<summary>Setup</summary>
+<div class="vm-code"><pre class="python" data-code-fold="show" data-code-summary="Setup"><code class="language-python"><span class="hl-number">1</span> <span class="hl-operator">+</span> <span class="hl-number">1</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</details>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">2
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+</div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function-builtin">print</span>(<span class="hl-variable">folded_doc</span>.<span class="hl-property">to_gfm</span>())
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">&lt;details open&gt;
+&lt;summary&gt;Setup&lt;/summary&gt;
+
+```python
+1 + 1
+```
+
+&lt;/details&gt;
+
+```output
+2
+```
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Here's another example where the input is folded and the panel title falls back to the default:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">source</span> <span class="hl-operator">=</span> <span class="hl-function">Message</span>(<span class="hl-string">'#| code-fold\nx = "```"'</span>, <span class="hl-variable">output</span><span class="hl-operator">=</span><span class="hl-function">code_output</span>(<span class="hl-string">'visible result'</span>))
+<span class="hl-variable">folded_doc</span> <span class="hl-operator">=</span> <span class="hl-function">md2doc</span>(<span class="hl-function">dlg2md</span>(<span class="hl-function">Dialog</span>(<span class="hl-variable">messages</span><span class="hl-operator">=</span>[<span class="hl-variable">source</span>])))
+<span class="hl-function">display</span>(<span class="hl-function">HTML</span>(<span class="hl-variable">folded_doc</span>.<span class="hl-property">to_html</span>().<span class="hl-property">html</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<details class="code-fold" data-panel="" data-disclosure="closed">
+<summary>Code</summary>
+<div class="vm-code"><pre class="python" data-code-fold=""><code class="language-python"><span class="hl-variable">x</span> <span class="hl-operator">=</span> <span class="hl-string">"```"</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</details>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">visible result
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+</div>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function-builtin">print</span>(<span class="hl-variable">folded_doc</span>.<span class="hl-property">to_gfm</span>())
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">&lt;details&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+
+````python
+x = "```"
+````
+
+&lt;/details&gt;
+
+```output
+visible result
+```
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pages - octavo</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 0.6em; }
+pre { padding: 0.8em 1em; border-radius: 0.4em; overflow-x: auto; background: light-dark(#f6f8fa, #161b22); }
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+:not(pre) > code { padding: 0.1em 0.3em; border-radius: 0.3em; background: light-dark(#f0f1f3, #22272e); }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid light-dark(#d0d7de, #30363d); padding: 0.3em 0.6em; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid light-dark(#d0d7de, #30363d); }
+figure { margin: 1.5em 0; }
+figcaption { font-size: 0.9em; opacity: 0.8; }
+img { max-width: 100%; }
+table.frontmatter { font-size: 0.85em; }
+table.frontmatter th, table.frontmatter td { border: none; padding: 0.1em 1em 0.1em 0; }
+table.frontmatter th { text-align: left; font-weight: 600; opacity: 0.65; }
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typrose@0.2.2/typrose.css"><link rel="stylesheet" href="_octavo/octavo.css"><link rel="stylesheet" href="pagefind/pagefind-component-ui.css"><script type="module">
+const scriptUrl = new URL("pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="_octavo/octavo.js"></script><meta name="description" content="Read source documents, metadata, and output destinations">
+</head>
+<body>
+<header class="site-header"><a href="index.html">octavo</a><div class="site-tools"><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="index.html">octavo</a></li><li><a href="cli.html">cli</a></li><li><a href="core.html">core</a></li><li><a href="migrate.html">migrate</a></li><li><a href="pages.html" aria-current="page">pages</a></li><li><a href="site.html">site</a></li><li><a href="theme.html">theme</a></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#frontmatter">Frontmatter</a></li><li><a href="#pages">Pages</a><ol><li><a href="#page">Page</a></li><li><a href="#page_nm">page_nm</a></li></ol></li><li><a href="#scanning-a-source-tree">Scanning a source tree</a><ol><li><a href="#source_files">source_files</a></li><li><a href="#hidden">hidden</a></li><li><a href="#scan">scan</a></li><li><a href="#ipynb2md">ipynb2md</a></li></ol></li><li><a href="#generated-files">Generated files</a><ol><li><a href="#generatedfile">GeneratedFile</a></li></ol></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="pages.md">View as Markdown</a></div></aside><main class="prose"><header class="title-block"><h1>pages</h1><p class="description">Read source documents, metadata, and output destinations</p></header><!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><p><code>octavo.pages</code> reads a directory of markdown files and notebooks into <a href="pages.html#page"><code>Page</code></a> objects. Each page holds its markdown, frontmatter settings, and HTML output path. For example, <code>api/01_config.ipynb</code> becomes a page with destination <code>api/config.html</code>.</p>
+<p>Create a <a href="pages.html#page"><code>Page</code></a> directly when you already have markdown, or use <a href="pages.html#scan"><code>scan</code></a> to read all documents under a directory:</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">page</span> <span class="hl-operator">=</span> <span class="hl-function">Page</span>(<span class="hl-string">'api/01_config.md'</span>, <span class="hl-string">'# Configuration\n\nProject settings.'</span>)
+<span class="hl-variable">page</span>.<span class="hl-property">dest</span>  <span class="hl-comment"># 'api/config.html'</span>
+
+<span class="hl-variable">pages</span> <span class="hl-operator">=</span> <span class="hl-function">scan</span>(<span class="hl-string">'docs'</span>)
+[(<span class="hl-variable">p</span>.<span class="hl-property">rel</span>, <span class="hl-variable">p</span>.<span class="hl-property">dest</span>) <span class="hl-keyword">for</span> <span class="hl-variable">p</span> <span class="hl-operator">in</span> <span class="hl-variable">pages</span>]  <span class="hl-comment"># source and output paths</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Scanning converts notebooks to markdown using their saved outputs; it does not run their cells unless you supply a processor that does so. Markdown <code>{python}</code> blocks, however, execute during scanning. Hidden files and directories, whose names begin with <code>.</code> or <code>_</code>, are skipped, as are paths matching the <code>exclude</code> globs that <a href="pages.html#source_files"><code>source_files</code></a> takes.</p>
+<p>This module reads sources and determines destinations; it does not render or write the site. <code>octavo.site</code> uses the collected pages to build navigation, resolve cross-page links, and write the output.</p>
+<h2 id="frontmatter">Frontmatter</h2>
+<p>Frontmatter is a YAML block at the start of a document, enclosed by <code>---</code> lines. It supplies settings such as a page title, sort order, and old URLs to redirect.</p>
+<p><code>frontmatter</code> returns the parsed settings and the remaining document body. YAML numbers and lists retain their types.</p>
+<p>This tutorial declares a numeric sort order and one old URL in <code>aliases</code>.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">text</span> <span class="hl-operator">=</span> <span class="hl-string">"""---
+title: End-To-End Walkthrough
+order: 1
+aliases:
+  - /tutorial.html
+---
+
+Build a package from scratch, starting with a single notebook.
+"""</span>
+<span class="hl-variable">meta</span>,<span class="hl-variable">body</span> <span class="hl-operator">=</span> <span class="hl-function">frontmatter</span>(<span class="hl-variable">text</span>)
+<span class="hl-variable">meta</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'title': 'End-To-End Walkthrough', 'order': 1, 'aliases': ['/tutorial.html']}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Without frontmatter, the settings are empty and the document body is retained.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">bare</span>,<span class="hl-variable">barebody</span> <span class="hl-operator">=</span> <span class="hl-function">frontmatter</span>(<span class="hl-string">'# Hand written\n\nNo frontmatter here.\n'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">bare</span>, {})
+<span class="hl-variable">barebody</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">'# Hand written\n\nNo frontmatter here.\n'
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="pages">Pages</h2>
+<p>A page’s output keeps its source directory but drops a leading numeric prefix from the filename. For example, <code>api/01_config.md</code> produces <code>api/config.html</code>. This lets authors order source files without including those numbers in public URLs.</p>
+<p>Pass <code>nm</code> to choose a different output name without changing the source filename.</p>
+<hr>
+<h3 id="page">Page</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">Page</span>(
+    <span class="hl-variable">rel</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Path of the document relative to the source root</span>
+    <span class="hl-variable">text</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Its Markdown, frontmatter included</span>
+    <span class="hl-variable">meta</span>:<span class="hl-type">dict</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Frontmatter; read from `text`, through `snake_keys`, when not given</span>
+    <span class="hl-variable">nm</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Output name without extension; derived from `rel` when not given</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>A source document, its metadata, and its output destination</em></p>
+<hr>
+<h3 id="page_nm">page_nm</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">page_nm</span>(
+    <span class="hl-variable">rel</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Output name of <code>rel</code>: its stem without any numeric prefix</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">p</span> <span class="hl-operator">=</span> <span class="hl-function">Page</span>(<span class="hl-string">'tutorials/01_tutorial.md'</span>, <span class="hl-variable">text</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">p</span>.<span class="hl-property">dest</span>, <span class="hl-string">'tutorials/tutorial.html'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">p</span>.<span class="hl-property">title</span>, <span class="hl-string">'End-To-End Walkthrough'</span>)
+<span class="hl-variable">p</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">tutorials/01_tutorial.md -&gt; tutorials/tutorial.html
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Without a frontmatter title, a page takes its title from a leading level-1 heading, as Quarto does. HTML comments before the heading, such as a generated-file notice, are skipped. A page with neither uses its output name. Pass <code>nm="configuration"</code> to produce <code>api/configuration.html</code> from <code>api/01_config.md</code>.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">q</span> <span class="hl-operator">=</span> <span class="hl-function">Page</span>(<span class="hl-string">'explanations/why_nbdev.md'</span>, <span class="hl-string">'&lt;!-- Generated from notes.json --&gt;\n# Why nbdev\n\nSome prose.\n'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">q</span>.<span class="hl-property">title</span>, <span class="hl-string">'Why nbdev'</span>)
+<span class="hl-variable">cfg</span> <span class="hl-operator">=</span> <span class="hl-function">Page</span>(<span class="hl-string">'api/01_config.md'</span>, <span class="hl-string">'Settings live here.\n'</span>, <span class="hl-variable">nm</span><span class="hl-operator">=</span><span class="hl-string">'configuration'</span>)
+<span class="hl-function">test_eq</span>((<span class="hl-variable">cfg</span>.<span class="hl-property">dest</span>, <span class="hl-variable">cfg</span>.<span class="hl-property">title</span>), (<span class="hl-string">'api/configuration.html'</span>, <span class="hl-string">'configuration'</span>))
+<span class="hl-variable">q</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">explanations/why_nbdev.md -&gt; explanations/why_nbdev.html
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p><code>title</code> applies <a href="core.html#dashes"><code>dashes</code></a> to a frontmatter title or heading. Navigation, listings and feeds then show the same dashes as the page itself.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">llms</span> <span class="hl-operator">=</span> <span class="hl-function">Page</span>(<span class="hl-string">'posts/llmstxt.md'</span>, <span class="hl-string">'---\ntitle: /llms.txt---a proposal\n---\n'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">llms</span>.<span class="hl-property">title</span>, <span class="hl-string">'/llms.txt—a proposal'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h2 id="scanning-a-source-tree">Scanning a source tree</h2>
+<p>A site's source files are every file below its root except hidden paths, <code>octavo.yml</code>, and paths matching the site's <code>exclude</code> globs. A path is hidden when a component begins with <code>.</code> or <code>_</code>, which covers <code>.git</code>, <code>.ipynb_checkpoints</code> and <code>_docs</code>. Each source file becomes either a page or an asset: <a href="pages.html#scan"><code>scan</code></a> reads the Markdown documents and notebooks, and <a href="site.html#site.build"><code>Site.build</code></a> copies the rest, such as images, stylesheets and downloads, without rendering them and at the same relative path.</p>
+<p><a href="pages.html#source_files"><code>source_files</code></a> lists them. It does not enter hidden or excluded directories.</p>
+<hr>
+<h3 id="source_files">source_files</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">source_files</span>(
+    <span class="hl-variable">root</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Directory of source documents</span>
+    <span class="hl-variable">exclude</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Glob patterns, relative to `root`, of paths to leave out</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Paths relative to <code>root</code> of the files a site publishes: not hidden, not <code>octavo.yml</code>, and not matching <code>exclude</code></em></p>
+<hr>
+<h3 id="hidden">hidden</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">hidden</span>(
+    <span class="hl-variable">rel</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Is any part of <code>rel</code> a dotfile or underscore-prefixed?</em></p>
+<p>This source tree holds three Markdown documents, a notebook and an image, plus <code>octavo.yml</code> and a <code>_docs</code> directory left over from an earlier build, which are not source files.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">_src_td</span> <span class="hl-operator">=</span> <span class="hl-variable">tempfile</span>.<span class="hl-property">TemporaryDirectory</span>()
+<span class="hl-variable">src</span> <span class="hl-operator">=</span> <span class="hl-function">Path</span>(<span class="hl-variable">_src_td</span>.<span class="hl-property">name</span>)
+<span class="hl-function">mkdoc</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'getting_started.md'</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'Getting Started'</span>})
+<span class="hl-function">mkdoc</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'api/01_config.md'</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'config'</span>, <span class="hl-string">'order'</span>:<span class="hl-number">1</span>})
+<span class="hl-function">mkdoc</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'tutorials/tutorial.md'</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'End-To-End Walkthrough'</span>, <span class="hl-string">'aliases'</span>:[<span class="hl-string">'/tutorial.html'</span>]})
+<span class="hl-variable">nb</span> <span class="hl-operator">=</span> <span class="hl-function">dict2nb</span>(<span class="hl-variable">cells</span><span class="hl-operator">=</span>[<span class="hl-function">mk_cell</span>(<span class="hl-string">'# Notebook page'</span>, <span class="hl-string">'markdown'</span>)], <span class="hl-variable">metadata</span><span class="hl-operator">=</span>{}, <span class="hl-variable">nbformat</span><span class="hl-operator">=</span><span class="hl-number">4</span>, <span class="hl-variable">nbformat_minor</span><span class="hl-operator">=</span><span class="hl-number">5</span>)
+<span class="hl-function">write_nb</span>(<span class="hl-variable">nb</span>, <span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'api/02_notebook.ipynb'</span>)
+<span class="hl-function">mkdoc</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'_docs/stale.md'</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'Left over from an earlier build'</span>})
+(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'octavo.yml'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'title: nbdev\n'</span>)
+(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'images'</span>).<span class="hl-property">mkdir</span>()
+(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'images/logo.svg'</span>).<span class="hl-property">write_text</span>(<span class="hl-string">'&lt;svg/&gt;'</span>)
+<span class="hl-variable">files</span> <span class="hl-operator">=</span> <span class="hl-function">source_files</span>(<span class="hl-variable">src</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">files</span>, [<span class="hl-string">'api/01_config.md'</span>, <span class="hl-string">'api/02_notebook.ipynb'</span>, <span class="hl-string">'getting_started.md'</span>, <span class="hl-string">'images/logo.svg'</span>, <span class="hl-string">'tutorials/tutorial.md'</span>])
+<span class="hl-variable">files</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">['api/01_config.md', 'api/02_notebook.ipynb', 'getting_started.md', 'images/logo.svg', 'tutorials/tutorial.md']
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p><code>exclude</code> patterns are matched against paths relative to the root. A pattern that matches a directory leaves out everything under it, so <code>tutorials</code> drops the walkthrough. In these patterns <code>*</code> also matches <code>/</code>, so <code>*.svg</code> matches SVG files at any depth.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">test_eq</span>(<span class="hl-function">source_files</span>(<span class="hl-variable">src</span>, [<span class="hl-string">'tutorials'</span>, <span class="hl-string">'*.svg'</span>]), [<span class="hl-string">'api/01_config.md'</span>, <span class="hl-string">'api/02_notebook.ipynb'</span>, <span class="hl-string">'getting_started.md'</span>])
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><a href="pages.html#scan"><code>scan</code></a> reads the Markdown documents and notebooks among the source files. Markdown <code>{python}</code> blocks execute during reading. Notebook conversion uses saved content and outputs. A caller can supply <code>nbproc</code> to process notebooks first, such as nbdev’s generated API documentation and directives.</p>
+<p>A notebook's frontmatter is a leading Markdown cell that starts with <code>---</code>.</p>
+<hr>
+<h3 id="scan">scan</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">scan</span>(
+    <span class="hl-variable">root</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Directory of source documents</span>
+    <span class="hl-variable">nbproc</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Optional callable applied to notebooks before conversion</span>
+    <span class="hl-variable">exclude</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Glob patterns of paths to leave out; see `source_files`</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Every Markdown document and notebook under <code>root</code>, as <a href="pages.html#page"><code>Page</code></a>s</em></p>
+<hr>
+<h3 id="ipynb2md">ipynb2md</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">ipynb2md</span>(
+    <span class="hl-variable">path</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Notebook to convert</span>
+    <span class="hl-variable">nbproc</span>:<span class="hl-type">NoneType</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Optional callable that processes the notebook in place</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Convert a notebook to document Markdown with code-cell publishing directives</em></p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">seen</span> <span class="hl-operator">=</span> []
+<span class="hl-keyword">def</span> <span class="hl-function">mark_nb</span>(<span class="hl-variable">nb</span>): <span class="hl-variable">seen</span>.<span class="hl-property">append</span>(<span class="hl-function-builtin">len</span>(<span class="hl-variable">nb</span>.<span class="hl-property">cells</span>))
+<span class="hl-variable">pages</span> <span class="hl-operator">=</span> <span class="hl-function">scan</span>(<span class="hl-variable">src</span>, <span class="hl-variable">nbproc</span><span class="hl-operator">=</span><span class="hl-variable">mark_nb</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">seen</span>, [<span class="hl-number">1</span>])
+<span class="hl-variable">pages</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">[api/01_config.md -&gt; api/config.html, api/02_notebook.ipynb -&gt; api/notebook.html, getting_started.md -&gt; getting_started.html, tutorials/tutorial.md -&gt; tutorials/tutorial.html]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Each scanned page already has the destination and title needed for navigation.</p>
+<div class="vm-code"><pre><code class="language-python">{<span class="hl-variable">o</span>.<span class="hl-property">dest</span>: <span class="hl-variable">o</span>.<span class="hl-property">title</span> <span class="hl-keyword">for</span> <span class="hl-variable">o</span> <span class="hl-operator">in</span> <span class="hl-variable">pages</span>}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'api/config.html': 'config',
+ 'api/notebook.html': 'Notebook page',
+ 'getting_started.html': 'Getting Started',
+ 'tutorials/tutorial.html': 'End-To-End Walkthrough'}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>The same pages supply redirect destinations for their declared aliases.</p>
+<div class="vm-code"><pre><code class="language-python">{<span class="hl-variable">a</span>: <span class="hl-variable">o</span>.<span class="hl-property">dest</span> <span class="hl-keyword">for</span> <span class="hl-variable">o</span> <span class="hl-operator">in</span> <span class="hl-variable">pages</span> <span class="hl-keyword">for</span> <span class="hl-variable">a</span> <span class="hl-operator">in</span> <span class="hl-variable">o</span>.<span class="hl-property">aliases</span>}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">{'/tutorial.html': 'tutorials/tutorial.html'}
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<p>Markdown sources can generate content with <code>{python}</code> fences. Blocks share a namespace within one document, while ordinary <code>python</code> fences remain displayed examples. Scanning keeps the frontmatter and the computed Markdown together in <code>Page.text</code>; both output formats use that text without executing it again.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-function">mkdoc</span>(<span class="hl-variable">src</span><span class="hl-operator">/</span><span class="hl-string">'api/01_config.md'</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'config'</span>, <span class="hl-string">'order'</span>:<span class="hl-number">1</span>}, <span class="hl-variable">body</span><span class="hl-operator">=</span><span class="hl-string">r'''
+```{python}
+name,score = 'Ada',42
+```
+
+```{python}
+print(f"| Name | Score |\n| --- | ---: |\n| {name} | {score} |")
+```
+
+```python
+raise RuntimeError('This is a displayed example')
+```
+
+Literal {{name}} remains prose.
+'''</span>)
+<span class="hl-variable">computed</span> <span class="hl-operator">=</span> <span class="hl-function-builtin">next</span>(<span class="hl-variable">o</span> <span class="hl-keyword">for</span> <span class="hl-variable">o</span> <span class="hl-operator">in</span> <span class="hl-function">scan</span>(<span class="hl-variable">src</span>) <span class="hl-keyword">if</span> <span class="hl-variable">o</span>.<span class="hl-property">rel</span><span class="hl-operator">==</span><span class="hl-string">'api/01_config.md'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">computed</span>.<span class="hl-property">meta</span>, {<span class="hl-string">'title'</span>:<span class="hl-string">'config'</span>, <span class="hl-string">'order'</span>:<span class="hl-number">1</span>})
+<span class="hl-keyword">assert</span> <span class="hl-string">'| Ada | 42 |'</span> <span class="hl-operator">in</span> <span class="hl-variable">computed</span>.<span class="hl-property">text</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'```{python}'</span> <span class="hl-operator">not</span><span class="hl-operator"> </span><span class="hl-operator">in</span> <span class="hl-variable">computed</span>.<span class="hl-property">text</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'```python'</span> <span class="hl-operator">in</span> <span class="hl-variable">computed</span>.<span class="hl-property">text</span> <span class="hl-operator">and</span> <span class="hl-string">'raise RuntimeError'</span> <span class="hl-operator">in</span> <span class="hl-variable">computed</span>.<span class="hl-property">text</span>
+<span class="hl-keyword">assert</span> <span class="hl-string">'{{name}}'</span> <span class="hl-operator">in</span> <span class="hl-variable">computed</span>.<span class="hl-property">text</span>
+<span class="hl-function-builtin">print</span>(<span class="hl-variable">computed</span>.<span class="hl-property">text</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">---
+title: config
+order: 1
+---
+
+
+| Name | Score |
+| --- | ---: |
+| Ada | 42 |
+
+```python
+raise RuntimeError('This is a displayed example')
+```
+
+Literal {{name}} remains prose.
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<h2 id="generated-files">Generated files</h2>
+<p>A build can include files produced by another tool. For example, nbdev can execute <code>images/circles.svg.py</code> and pass the resulting SVG to Octavo as a <a href="pages.html#generatedfile"><code>GeneratedFile</code></a>.</p>
+<p>The object records the source path, output path, and text to write. The site builder excludes the source script from copied assets. It rejects generated destinations that collide with pages, copied assets, or other generated files.</p>
+<hr>
+<h3 id="generatedfile">GeneratedFile</h3>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">GeneratedFile</span>(
+    <span class="hl-variable">src</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Path of the source it was generated from, relative to the source root</span>
+    <span class="hl-variable">dest</span>:<span class="hl-type">str</span>, <span class="hl-comment"># Path to write, relative to the site root</span>
+    <span class="hl-variable">content</span>:<span class="hl-type">str</span>, <span class="hl-comment"># File contents as text</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>A file produced in memory, written verbatim to the output</em></p>
+<p>This generated file writes <code>images/circles.svg</code> and excludes <code>images/circles.svg.py</code> from copied assets.</p>
+<div class="vm-code"><pre><code class="language-python"><span class="hl-variable">gen</span> <span class="hl-operator">=</span> <span class="hl-function">GeneratedFile</span>(<span class="hl-string">'images/circles.svg.py'</span>, <span class="hl-string">'images/circles.svg'</span>, <span class="hl-string">'&lt;svg/&gt;\n'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">gen</span>.<span class="hl-property">src</span>, <span class="hl-string">'images/circles.svg.py'</span>)
+<span class="hl-function">test_eq</span>(<span class="hl-variable">gen</span>.<span class="hl-property">dest</span>, <span class="hl-string">'images/circles.svg'</span>)
+<span class="hl-variable">gen</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code"><pre><code class="language-output">images/circles.svg.py -&gt; images/circles.svg
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>
