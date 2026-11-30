@@ -14,10 +14,6 @@ document.addEventListener('click', e => {
     setTimeout(() => b.textContent = 'Copy', 1200);
 });
 
-const dark = matchMedia('(prefers-color-scheme: dark)');
-const setmode = () => document.querySelector('main').classList.toggle('prose-invert', dark.matches);
-dark.addEventListener('change', setmode); setmode();
-
 const compact = matchMedia('(width <= 72rem)');
 const panels = document.querySelectorAll('.header-nav, .page-layout > details, .page-side > details');
 const setNavigation = () => panels.forEach(panel => {
@@ -92,7 +88,7 @@ document.querySelectorAll('.panel-tabset').forEach(set => {
     select(0);
 });
 
-document.querySelectorAll('main.prose h1[id], main.prose h2[id], main.prose h3[id], main.prose h4[id]').forEach(h => {
+document.querySelectorAll('main[prose] h1[id], main[prose] h2[id], main[prose] h3[id], main[prose] h4[id]').forEach(h => {
     if (h.closest('details') || h.querySelector(':scope > a.h-anchor')) return;
     const a = document.createElement('a');
     a.className = 'h-anchor';

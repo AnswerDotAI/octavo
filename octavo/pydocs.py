@@ -112,7 +112,9 @@ Turn Python modules and `{{< doc ... >}}` shortcodes into Markdown pages with YA
 
 class DocRenderer(MarkdownRenderer):
     "Markdown renderer for `expand_docs` and `render_mod` with a heading."
-    def _repr_markdown_(self): return f'{"#"*self.title_level} {self.nm.replace("__", r"\_\_")}\n\n{super()._repr_markdown_()}'
+    def _repr_markdown_(self):
+        name = self.nm.replace("__", r"\_\_")
+        return f'{"#"*self.title_level} {name}\n\n{super()._repr_markdown_()}'
 
 
 def _import_sym(name: str):
