@@ -2,6 +2,27 @@
 
 <!-- do not remove -->
 
+## 0.0.5
+
+### New Features
+
+- Add Python API rendering, symbol linking, llms.txt, GitHub Pages setup, qmd execution, render scripts, nested sections, and highlighters ([#28](https://github.com/AnswerDotAI/octavo/issues/28))
+- Give folder index pages their folder's address in RSS feeds ([#26](https://github.com/AnswerDotAI/octavo/pull/26)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Show the first paragraph on listing items without a description ([#25](https://github.com/AnswerDotAI/octavo/pull/25)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Show margin notes beside the text ([#24](https://github.com/AnswerDotAI/octavo/pull/24)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Migration prompt notes ([#23](https://github.com/AnswerDotAI/octavo/pull/23)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Alias trailing slash ([#22](https://github.com/AnswerDotAI/octavo/pull/22)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Render `--`, `---` and `...` as dashes and an ellipsis ([#21](https://github.com/AnswerDotAI/octavo/pull/21)), thanks to [@RensDimmendaal](https://github.com/RensDimmendaal)
+- Add site-wide default preview image ([#19](https://github.com/AnswerDotAI/octavo/issues/19))
+- Full-article RSS feeds with Quarto's feed settings ([#18](https://github.com/AnswerDotAI/octavo/issues/18))
+- automatically set first image as preview if none was set explicitly ([#16](https://github.com/AnswerDotAI/octavo/issues/16))
+
+### Bugs Squashed
+
+- output: asis shows `display_data` tags and drops HTML outputs from the Markdown copy ([#20](https://github.com/AnswerDotAI/octavo/issues/20))
+- Render Markdown in page descriptions ([#17](https://github.com/AnswerDotAI/octavo/issues/17))
+
+
 ## 0.0.4
 
 ### New Features
