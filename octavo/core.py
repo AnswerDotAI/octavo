@@ -28,7 +28,7 @@ __all__ = ['msg2md', 'dlg2md', 'Doc', 'snake_keys', 'md2doc', 'fmt_date', 'autho
 import re, itertools
 from html import escape as html_escape
 from datetime import date
-from fastcore.xml import ft, to_xml
+from fastcore.xml import A, Dd, Div, Dl, Dt, FT, H1, Header, Iframe, Safe, P, Span, Time, Video, to_xml
 from urllib.parse import quote, urlsplit, parse_qs
 from fastcore.utils import *
 from fastcore.nbio import *
@@ -142,9 +142,8 @@ def _video_embed(url, fmt):
         src = f'https://www.youtube.com/embed/{vid}' if vid else url
     elif host == 'vimeo.com' and path.isdigit(): src = f'https://player.vimeo.com/video/{path}'
     else: src = url
-    if Path(u.path).suffix.lower() in _VIDEO_EXTS: tag = f'<video class="oct-video" controls src="{html_escape(src)}"></video>'
-    else: tag = f'<iframe class="oct-video" src="{html_escape(src)}" allowfullscreen></iframe>'
-    return f'```{{=html}}\n{tag}\n```\n'
+    tag = Video(cls='oct-video', controls=True, src=src) if Path(u.path).suffix.lower() in _VIDEO_EXTS else Iframe(cls='oct-video', src=src, allowfullscreen=True)
+    return f'```{{=html}}\n{to_xml(tag, indent=False)}\n```\n'
 
 def _prep_video(node, fmt):
     if not (m := _re_video.match(node['source'])): return None
@@ -179,12 +178,15 @@ def fmt_date(d):
     return f'{dt:%B} {dt.day}, {dt.year}'
 
 def author_name(a, links=False):
-    "Name of author `a`, a string or `{name, url}` dict; with `links`, escaped HTML linking to `url`"
+    "Name of author `a`, a string or `{name, url}` dict; with `links`, an `A` element linking to `url` when present"
     name = a['name'] if isinstance(a, dict) else a
-    if links and isinstance(a, dict) and (url := a.get('url')): return to_xml(ft('a', name, href=url), indent=False)
-    return html_escape(name) if links else name
+    if links and isinstance(a, dict) and (url := a.get('url')): return A(name, href=url)
+    return name
 
-def authors(meta, links=False): return ', '.join(author_name(a, links) for a in listify(meta.get('author')))
+def authors(meta, links=False):
+    "Comma-separated author names, or escaped HTML links when `links=True`"
+    return ', '.join(to_xml(o, indent=False) if isinstance(o, FT) else (html_escape(o) if links else o)
+                     for o in (author_name(a, links) for a in listify(meta.get('author'))))
 
 def cat_hash(t): return '#category=' + quote(str(t), safe='')
 
@@ -200,22 +202,21 @@ def header(
     self:Doc,
     listing:str=None, # URL of the listing page whose category filter the labels link to; plain labels if None
 ):
-    "HTML title block with categories, description, authors and date, or an empty string without a title"
+    "Title block `FT` with categories, description, authors and date, or `None` without a title"
     m = self.meta
-    if not (t:=m.get('title')): return ''
-    def cat(c):
-        if not listing: return f'<span class="title-category">{html_escape(c)}</span>'
-        return f'<a class="title-category" href="{html_escape(listing+cat_hash(c))}">{html_escape(c)}</a>'
-    res = f'<h1>{html_escape(dashes(str(t)))}</h1>'
-    if cats := ''.join(cat(c) for c in L(m.get('categories')).map(str)): res += f'<p class="title-categories">{cats}</p>'
-    if d := m.get('description'): res += str(mdhtml2html(md2mdhtml(f'{d}\n{{: .description}}', callbacks=_dash_cbs), auto_ids=False)).strip()
+    if not (t:=m.get('title')): return None
+    cat = lambda c: A(c, cls='title-category', href=listing+cat_hash(c)) if listing else Span(c, cls='title-category')
+    cats = [cat(str(c)) for c in listify(m.get('categories'))]
+    desc = Safe(str(mdhtml2html(md2mdhtml(f'{d}\n{{: .description}}', callbacks=_dash_cbs), auto_ids=False)).strip()) if (d := m.get('description')) else None
     fields = []
-    if a := authors(m, links=True): fields.append(('Authors' if len(listify(m['author']))>1 else 'Author', a))
+    if auths := listify(m.get('author')):
+        items = [author_name(a, links=True) for a in auths]
+        fields.append(('Authors' if len(auths)>1 else 'Author', [x for i,o in enumerate(items) for x in ((', ', o) if i else (o,))]))
     if d := m.get('date'):
         dt = _iso_date(d)
-        fields.append(('Published', f'<time datetime="{dt}">{fmt_date(d)}</time>' if dt else html_escape(fmt_date(d))))
-    if fields: res += '<dl class="title-meta">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k,v in fields) + '</dl>'
-    return f'<header class="title-block">{res}</header>'
+        fields.append(('Published', [Time(fmt_date(d), datetime=str(dt)) if dt else fmt_date(d)]))
+    dl = Dl(*[Div(Dt(k), Dd(*v)) for k,v in fields], cls='title-meta') if fields else None
+    return Header(H1(dashes(str(t))), P(*cats, cls='title-categories') if cats else None, desc, dl, cls='title-block')
 
 # %% ../nbs/00_core.ipynb #ef737ae7
 def _els(n):
@@ -245,6 +246,7 @@ class Rendered:
                  warnings:list): # Whatever mdhtml reported while parsing and lowering
         store_attr()
     def __str__(self): return self.html
+    def __ft__(self): return Safe(self.html)
     def __repr__(self): return f'Rendered({len(self.html)} chars, {len(self.warnings)} warnings)'
 
 # %% ../nbs/00_core.ipynb #eabe8713

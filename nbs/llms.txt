@@ -9,7 +9,7 @@ Base URL: https://AnswerDotAI.github.io/octavo/
 
 ### CLIs
 
-- `octavo-build [path] [--output dir]`: build HTML + `.md` pages, Pagefind search, sitemap, RSS feeds, and `llms.txt`; auto-detects Python projects (`pyproject.toml` + `README.md` + `docs/` + public `.py` modules) and delegates `[tool.nbdev]` repo roots to `nbdev.docs`
+- `octavo-build [path] [--output dir]`: build HTML + `.md` pages, Pagefind search, sitemap, RSS feeds, and `llms.txt`; auto-detects Python projects (`pyproject.toml` + `README.md` + `docs/` + public `.py` modules with docstring + `# - ...` frontmatter) and delegates `[tool.nbdev]` repo roots to `nbdev.docs`
 - `octavo-preview [path] [--output dir] [--port N]`: serve built site and rebuild on file edits via `watchdog`
 - `octavo-llms [path] [--out file] [--base-url url]`: generate or refresh `llms.txt`, `llms-*.txt` companions, and `pkg/_modidx.py`
 - `octavo-test [path]`: execute literate `.py` module docstring ```` ```{python} ```` blocks in isolated `execnb.minipy` processes (also registered as `pytest11` plugin; delegates `[tool.nbdev]` to `nbdev-test`)

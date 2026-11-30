@@ -94,6 +94,8 @@
 
   /* Page actions and footer */
   .page-side > details + .page-actions { border-top: 1px solid var(--oct-border); margin-top: 0.5rem; padding-top: 0.5rem; }
+  .page-actions .page-llms { margin: 0.25rem 0 0; padding: 0 0.5rem; font-size: 0.85em; opacity: 0.75; }
+  .page-actions .page-llms a { display: inline; padding: 0; text-decoration: underline; }
   footer.site { border-top: 1px solid var(--oct-border); padding: 1rem 1.5rem; opacity: 0.7; font-size: 0.9em; }
 
   /* Title block */
