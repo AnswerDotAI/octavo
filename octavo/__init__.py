@@ -16,7 +16,7 @@ Modules:
 - `octavo.test`: Execute literate `.py` modules as tests by running top-level code interspersed with ```` ```{python} ```` docstring examples.
 - `octavo.theme`: Default styles, icons, and page layout"""
 
-__version__ = "0.0.7"
+__version__ = "0.0.8"
 
 from .core import *
 from .pages import *
