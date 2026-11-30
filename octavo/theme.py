@@ -9,10 +9,10 @@ from octavo.core import md2doc
 from octavo.theme import code_wrap, page_body
 
 article = md2doc('# Welcome\n\nMy project documentation.').to_html(code_wrap=code_wrap)
-body = page_body(header='', navigation='', content=str(article), side=article.toc)
+body = page_body(content=article, side=article.toc)
 ```
 
-page_body returns the HTML to put inside a page’s `<body>`. It does not create a complete HTML document or load stylesheets and scripts. `Site.build` handles that assembly; you normally don’t need to call these helpers yourself.
+`page_body` returns a tuple of `fastcore.xml` `FT` elements to put inside a page’s `<body>` (render with `to_xml(body, indent=False)`). It does not create a complete HTML document or load stylesheets and scripts. `Site.build` handles that assembly; you normally don’t need to call these helpers yourself.
 
 Octavo's own CSS and JavaScript are bundled locally, while the AnswerUI stylesheet is loaded from a CDN.
 
@@ -26,6 +26,7 @@ __all__ = ['ASSETDIR', 'ASSETS', 'ICONS', 'code_wrap', 'regex_highlighter', 'pag
 # %% ../nbs/02_theme.ipynb #d5e42e03
 from html import escape
 from fastcore.utils import *
+from fastcore.xml import Aside, Button, Details, Div, FT, Link, Main, Safe, PagefindModal, Script, Summary, to_xml
 from mdhtml.md2html import ANSWERUI_CSS, _code_wrap, mdhtml2dom
 
 # %% ../nbs/02_theme.ipynb #025e3318
@@ -36,7 +37,7 @@ ASSETS = {f'{ASSETDIR}/octavo.css': (_HERE/'octavo.css').read_text(),
 
 
 # %% ../nbs/02_theme.ipynb #cdb90c9f
-ICONS = {p.stem: p.read_text().strip() for p in sorted((_HERE/'icons').glob('*.svg'))}
+ICONS = {p.stem: Safe(p.read_text().strip()) for p in sorted((_HERE/'icons').glob('*.svg'))}
 
 # %% ../nbs/02_theme.ipynb #03b5b6d0
 def code_wrap(html:str,        # The highlighted block
@@ -47,8 +48,7 @@ def code_wrap(html:str,        # The highlighted block
     if lang=='mermaid': return _code_wrap(html, lang, text)
     if highlight and (inner := highlight(text, lang)) is not None:
         html = re.sub(r'(<code\b[^>]*>).*?(</code>)', lambda m: m.group(1) + inner + m.group(2), html, count=1, flags=re.S)
-    attr = f' data-lang="{escape(lang)}"' if lang else ''
-    return f'<div class="vm-code"{attr}>{html}<button class="vm-copy" type="button">Copy</button></div>'
+    return to_xml(Div(Safe(html), Button('Copy', cls='vm-copy', type='button'), cls='vm-code', data_lang=lang or None), indent=False)
 
 # %% ../nbs/02_theme.ipynb #94405ae6
 def regex_highlighter(
@@ -71,31 +71,37 @@ def regex_highlighter(
     return _hl
 
 # %% ../nbs/02_theme.ipynb #7ac84379
+def _frag(x): return Safe(x) if isinstance(x, str) and x else (x or None)
+def _frags(x): return [_frag(o) for o in (x if isinstance(x, (list, tuple)) else (x,))]
+
 def page_body(
-    header:str,       # Site brand, tools, and search trigger
-    navigation:str,   # Site navigation as a nav element
-    content:str,      # Article HTML
-    side:str='',      # Right-hand panel: a table of contents or category filters
+    header=None,       # Site brand, tools, and search trigger (`FT` or HTML)
+    navigation=None,   # Site navigation (`FT` or HTML)
+    content=None,      # Article content (`FT`, HTML, or sequence of them)
+    side=None,         # Right-hand panel: a table of contents (HTML str) or category filters (`FT`)
     side_label:str='On this page', # Heading for the right-hand panel
-    footer:str='',    # Site footer HTML
+    footer=None,       # Site footer (`FT` or HTML)
     custom:bool=False, # Use the full-width custom layout without sidebars or prose typography
-    actions:str='',   # Page actions, such as the Markdown link, shown below the side panel
-    full:bool=False   # Use the full-width article layout (keeps sidebars and prose typography)
+    actions=None,      # Page actions, such as the Markdown link, shown below the side panel
+    full:bool=False,   # Use the full-width article layout (keeps sidebars and prose typography)
+    discoverable:bool=True, # Include `<main>` in Pagefind search?
 ):
-    "Assemble the page body with collapsible navigation and side panel"
-    if custom: navigation,side,actions = '','',''
-    if navigation:
-        navigation = f'<details class="site-nav" open><summary>Site navigation</summary>{navigation}</details>'
-    if '<li' in side:
+    "Assemble the page body as a tuple of `FT` elements with collapsible navigation and side panel"
+    if custom: navigation, side, actions = None, None, None
+    nav = Details(Summary('Site navigation'), _frag(navigation), cls='site-nav', open=True) if navigation else None
+    if isinstance(side, FT): panel = Details(Summary(side_label), side, open=True)
+    elif isinstance(side, str) and '<li' in side:
         tree = mdhtml2dom(side)
         tree.children[0].attrs['aria-label'] = side_label
-        side = f'<details open><summary>{side_label}</summary>{tree.to_html()}</details>'
-    else: side = ''
-    if actions: actions = f'<div class="page-actions">{actions}</div>'
-    if side or actions: side = f'<aside class="page-side">{side}{actions}</aside>'
+        panel = Details(Summary(side_label), Safe(tree.to_html()), open=True)
+    else: panel = None
+    acts = [a for a in _frags(actions) if a is not None]
+    act_div = Div(*acts, cls='page-actions') if acts else None
+    aside = Aside(panel, act_div, cls='page-side') if (panel or act_div) else None
     layout = 'page-layout custom-layout' if custom else ('page-layout full-layout' if full else 'page-layout')
-    main = f'<main class="custom">{content}</main>' if custom else f'<main prose>{content}</main>'
-    return f'{header}<div class="{layout}">{navigation}{side}{main}</div>{footer}<pagefind-modal></pagefind-modal>'
+    main = Main(*_frags(content), cls='custom' if custom else None, prose=not custom,
+                data_pagefind_ignore=None if discoverable else 'all')
+    return tuple(o for o in (_frag(header), Div(nav, aside, main, cls=layout), _frag(footer), PagefindModal()) if o is not None)
 
 # %% ../nbs/02_theme.ipynb #8b4dbc2c
 def head_tags(dest:str,     # Output page path relative to the site root
@@ -104,21 +110,21 @@ def head_tags(dest:str,     # Output page path relative to the site root
               js=None,      # The site's own module scripts, after octavo's
               favicon=None, # The site's favicon icon path (relative to site root)
               answerui=True):# Link the AnswerUI stylesheet?
-    "Return stylesheet, script, and favicon tags for a page"
-    res = [f'<link rel="stylesheet" href="{ANSWERUI_CSS}">'] if answerui else []
-    pfc,pfj = rel(dest, 'pagefind/pagefind-component-ui.css'),rel(dest, 'pagefind/pagefind-component-ui.js')
-    res.append(f'<link rel="stylesheet" href="{rel(dest, f"{ASSETDIR}/octavo.css")}">')
-    res.append(f'<link rel="stylesheet" href="{pfc}">')
-    res += [f'<link rel="stylesheet" href="{rel(dest, o)}">' for o in listify(css)]
-    if favicon: res.append(f'<link rel="icon" href="{rel(dest, favicon)}">')
-    res.append(f'''<script type="module">
+    "Return stylesheet, script, and favicon `FT` elements for a page"
+    pfc, pfj = rel(dest, 'pagefind/pagefind-component-ui.css'), rel(dest, 'pagefind/pagefind-component-ui.js')
+    sheets = ([ANSWERUI_CSS] if answerui else []) + [rel(dest, f'{ASSETDIR}/octavo.css'), pfc, *(rel(dest, o) for o in listify(css))]
+    pf_init = f"""
 const scriptUrl = new URL("{pfj}", document.baseURI);
 const bundleUrl = new URL(".", scriptUrl).href;
 const config = document.createElement("pagefind-config");
 config.setAttribute("bundle-path", bundleUrl);
 document.body.prepend(config);
 await import(scriptUrl.href);
-</script>''')
-    res.append(f'<script defer src="{rel(dest, f"{ASSETDIR}/octavo.js")}"></script>')
-    res += [f'<script type="module" src="{rel(dest, o)}"></script>' for o in listify(js)]
-    return res
+"""
+    return [
+        *(Link(rel='stylesheet', href=h) for h in sheets),
+        *([Link(rel='icon', href=rel(dest, favicon))] if favicon else ()),
+        Script(Safe(pf_init), type='module'),
+        Script(defer=True, src=rel(dest, f'{ASSETDIR}/octavo.js')),
+        *(Script(type='module', src=rel(dest, o)) for o in listify(js)),
+    ]

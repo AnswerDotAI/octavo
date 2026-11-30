@@ -36,7 +36,7 @@ from html import escape, unescape
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from fastcore.utils import *
 from fastcore.aio import run_sync
-from fastcore.xml import FT, ft, to_xml
+from fastcore.xml import A, Body, Details, Div, E, FT, Head, Header, Html, Img, Li, Link, Meta, Nav, P, PagefindModalTrigger, Span, Summary, Title, Ul, to_xml
 from fastcore.meta import delegates
 from datetime import datetime, timezone
 from email.utils import format_datetime
@@ -191,12 +191,11 @@ def visible_links(self:Site, items):
 
 # %% ../nbs/03_site.ipynb #7032be9a
 def _ext(h): return '://' in h or h.startswith(('#','mailto:'))
+def _href(h, page): return h if _ext(h) else relhref(page.dest, h)
 
 def _navlink(o, page):
     h = o['href']
-    at = ' aria-current="page"' if h==page.dest else ''
-    href = h if _ext(h) else relhref(page.dest, h)
-    return f'<a href="{escape(href)}"{at}>{escape(o["text"])}</a>'
+    return A(o['text'], href=_href(h, page), aria_current='page' if h==page.dest else None)
 
 def _nav_item(o):
     res = dict(text=o.title, href=o.dest)
@@ -210,27 +209,22 @@ def _titled(o, titles):
     return res
 
 def _navli(o, page, expanded):
-    item = _navlink(o, page) if o.get('href') else escape(o['text'])
-    if children := o.get('children'):
-        opened = ' open' if expanded else ''
-        inner = _navlist(children, page, expanded)
-        item = rf'<details{opened}><summary>{item}</summary><ul>{inner}</ul></details>'
-    return rf'<li>{item}</li>'
+    item = _navlink(o, page) if o.get('href') else o['text']
+    if children := o.get('children'): item = Details(Summary(item), Ul(*_navlist(children, page, expanded)), open=expanded)
+    return Li(item)
 
-def _navlist(items, page, expanded=False): return ''.join(_navli(o, page, expanded) for o in items)
+def _navlist(items, page, expanded=False): return [_navli(o, page, expanded) for o in items]
 
 @patch
 def navigation(self:Site,
                page:Page): # Page whose navigation this is
-    "The sidebar as native navigation: `sidebar_links` when set, otherwise the derived document tree"
-    if not self.opts(page).sidebar: return ''
+    "The sidebar as a `Nav` `FT`: `sidebar_links` when set, otherwise the derived document tree, or `None`"
+    if not self.opts(page).sidebar: return None
     if (links := self.settings.get('sidebar_links')) is None: items = [_nav_item(o) for o in self.sections]
     else:
         titles = {p.dest: p.title for p in self.pages}
         items = self.visible_links([_titled(o, titles) for o in links])
-    if not items: return ''
-    inner = _navlist(items, page, expanded=True)
-    return f'<nav aria-label="Site"><ul>{inner}</ul></nav>'
+    return Nav(Ul(*_navlist(items, page, expanded=True)), aria_label='Site') if items else None
 
 # %% ../nbs/03_site.ipynb #778f6912
 def parse_cfg(text:str, root:str='.', path:str=CFG_FILE):
@@ -334,38 +328,27 @@ def home(self:Site):
 def _tool(o, page):
     ico,lbl = o['icon'],o.get('label') or o['icon']
     if ico in ICONS: img = ICONS[ico]
-    elif '/' in ico or '.' in ico: img = f'<img src="{escape(ico if _ext(ico) else relhref(page.dest, ico))}" alt="">'
+    elif '/' in ico or '.' in ico: img = Img(src=_href(ico, page), alt='')
     else: raise KeyError(f"Unknown icon {ico!r}: use one of {', '.join(sorted(ICONS))}, or a path or URL to an image")
-    h = o['href']
-    href = h if _ext(h) else relhref(page.dest, h)
-    return f'<a href="{escape(href)}" aria-label="{escape(lbl)}" title="{escape(lbl)}">{img}</a>'
+    return A(img, href=_href(o['href'], page), aria_label=lbl, title=lbl)
 
 @patch
 def tools(self:Site,
           page:Page): # Page whose tools these are
     "The site's declared icon links followed by its search control"
-    icons = ''.join(_tool(o, page) for o in self.visible_links(self.settings.get('tools')))
-    return f'<div class="site-tools">{icons}<pagefind-modal-trigger compact></pagefind-modal-trigger></div>'
+    return Div(*(_tool(o, page) for o in self.visible_links(self.settings.get('tools'))), PagefindModalTrigger(compact=True), cls='site-tools')
 
 @patch
 def header(self:Site,
            page:Page): # Page whose header this is
     "The site brand (title and/or logo), primary navigation, icon links, and search control"
     t, logo, show_t = self.settings.get('title',''), self.settings.get('logo'), self.settings.get('show_title', True)
-    parts = []
-    if logo:
-        lsrc = logo if _ext(logo) else relhref(page.dest, logo)
-        parts.append(f'<img class="site-logo" src="{escape(lsrc)}" alt="{escape(t) if not show_t else ""}">')
-    if show_t and t: parts.append(f'<span>{escape(t)}</span>' if logo else escape(t))
-    inner_brand = ''.join(parts)
-    if self.home:
-        at = ' aria-current="page"' if self.home.dest == page.dest else ''
-        brand = f'<a href="{escape(relhref(page.dest, "index.html"))}"{at}>{inner_brand}</a>'
-    else: brand = f'<span>{inner_brand}</span>'
-    inner = _navlist(self.visible_links(self.settings.get('nav_links')), page)
-    menu = (f'<details class="header-nav" open><summary>Menu</summary>'
-            f'<nav aria-label="Primary"><ul>{inner}</ul></nav></details>') if inner else ''
-    return f'<header class="site-header">{brand}{menu}{self.tools(page)}</header>'
+    logo_el = Img(cls='site-logo', src=_href(logo, page), alt='' if show_t else t) if logo else None
+    title_el = (Span(t) if logo else t) if (show_t and t) else None
+    brand = A(logo_el, title_el, href=relhref(page.dest, 'index.html'), aria_current='page' if self.home.dest==page.dest else None) if self.home else Span(logo_el, title_el)
+    items = _navlist(self.visible_links(self.settings.get('nav_links')), page)
+    menu = Details(Summary('Menu'), Nav(Ul(*items), aria_label='Primary'), cls='header-nav', open=True) if items else None
+    return Header(brand, menu, self.tools(page), cls='site-header')
 
 # %% ../nbs/03_site.ipynb #abaaa284
 @patch(as_prop=True)
@@ -467,22 +450,23 @@ def redirects(self:Site):
 def redirect_html(src:str, dst:str):
     "A stub page at `src` that sends a reader to `dst`, both relative to the site root"
     h = relhref(src, dst)
-    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
-            f'<title>Redirected</title>\n<link rel="canonical" href="{h}">\n'
-            f'<meta http-equiv="refresh" content="0; url={h}">\n'
-            f'</head>\n<body><p>This page has moved to <a href="{h}">{h}</a>.</p></body></html>\n')
+    doc = Html(Head(Meta(charset='utf-8'), Title('Redirected'), Link(rel='canonical', href=h),
+                    Meta(http_equiv='refresh', content=f'0; url={h}')),
+               Body(P('This page has moved to ', A(h, href=h), '.')), lang='en')
+    return to_xml(doc, indent=False) + '\n'
 
 
 # %% ../nbs/03_site.ipynb #d2eedecf
 @patch
 def abs_url(self:Site, dest:str): return f'{self.settings.site_url.rstrip("/")}/{dest}'
 
+_SM = E(ns={'': 'http://www.sitemaps.org/schemas/sitemap/0.9'})
+
 @patch
 def sitemap(self:Site):
     "Return sitemap XML, or an empty string when `site_url` is unset"
     if not self.settings.get('site_url'): return ''
-    locs = '\n'.join(f'  <url><loc>{self.abs_url(o.dest)}</loc></url>' for o in self.discoverable_pages)
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{locs}\n</urlset>\n'
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + str(_SM.urlset(*(_SM.url(_SM.loc(self.abs_url(o.dest))) for o in self.discoverable_pages))) + '\n'
 
 @patch
 def robots(self:Site):
@@ -533,10 +517,10 @@ def categories_nav(self:Site, page:Page):
     counts = {}
     for p in items:
         for t in listify(p.meta.get('categories') or []): counts[t] = counts.get(t, 0) + 1
-    if not counts: return ''
-    lis = f'<li><a href="{cat_hash("")}" aria-current="true">All ({len(items)})</a></li>\n'
-    lis += '\n'.join(f'<li><a href="{cat_hash(t)}">{t} ({c})</a></li>' for t,c in sorted(counts.items()))
-    return f'<nav class="categories-nav" aria-label="Filter by category"><ul>{lis}</ul></nav>'
+    if not counts: return None
+    lis = [Li(A(f'All ({len(items)})', href=cat_hash(''), aria_current='true')),
+           *(Li(A(f'{t} ({c})', href=cat_hash(t))) for t,c in sorted(counts.items()))]
+    return Nav(Ul(*lis), cls='categories-nav', aria_label='Filter by category')
 
 @patch
 def render_listing(self:Site, page:Page):
@@ -582,10 +566,9 @@ def feed_dest(self:Site, page:Page):
 
 @patch
 def feed_link(self:Site, page:Page):
-    "The `<link>` tag for the feed of `page`, or '' if it has none"
-    if not ((page.meta.get('listing') or {}).get('feed') and self.settings.get('site_url')): return ''
-    title,href = self.feed_cfg(page)['title'],relhref(page.dest, self.feed_dest(page))
-    return f'<link rel="alternate" type="application/rss+xml" title="{escape(title)}" href="{escape(href)}">'
+    "The `<link>` `FT` for the feed of `page`, or `None` if it has none"
+    if not ((page.meta.get('listing') or {}).get('feed') and self.settings.get('site_url')): return None
+    return Link(rel='alternate', type='application/rss+xml', title=self.feed_cfg(page)['title'], href=relhref(page.dest, self.feed_dest(page)))
 
 # %% ../nbs/03_site.ipynb #0ba3d53e
 @patch
@@ -594,6 +577,9 @@ def feed_html(self:Site, page:Page):
     lk,url = self.linker(page),self.abs_url(page.dest)
     return md2doc(page.text, math=self.opts(page).math).to_html(link=lambda a: urljoin(url, lk(a) or a)).html.strip()
 
+_RSS_NS = {'atom': 'http://www.w3.org/2005/Atom', 'dc': 'http://purl.org/dc/elements/1.1/'}
+_rx, _atom, _dc = E(ns=_RSS_NS), E('atom', ns=_RSS_NS), E('dc', ns=_RSS_NS)
+
 @patch
 def _rss_item(self:Site, p:Page, typ:str):
     url,desc = self.abs_url(p.dest),p.meta.get('description')
@@ -601,32 +587,28 @@ def _rss_item(self:Site, p:Page, typ:str):
         html = self.feed_html(p)
         if typ=='partial': html = (m := re.search(r'<p[ >].*?</p>', html, re.S)) and m[0]
         desc = html or desc
-    return ft('item', ft('title', p.title), *[ft('dc:creator', author_name(a)) for a in listify(p.meta.get('author'))],
-              ft('link', url), ft('description', desc) if desc else None,
-              *[ft('category', c) for c in listify(p.meta.get('categories'))],
-              ft('guid', url), FT('pubDate', (_rss_date(p.meta['date']),)) if p.meta.get('date') else None)
+    return _rx.item(_rx.title(p.title), *(_dc.creator(author_name(a)) for a in listify(p.meta.get('author'))),
+                    _rx.link(url), _rx.description(desc) if desc else None,
+                    *(_rx.category(c) for c in listify(p.meta.get('categories'))),
+                    _rx.guid(url), _rx.pubDate(_rss_date(p.meta['date'])) if p.meta.get('date') else None)
 
 # %% ../nbs/03_site.ipynb #d95cead2
-_RSS_NS = {'xmlns:dc': 'http://purl.org/dc/elements/1.1/', 'xmlns:atom': 'http://www.w3.org/2005/Atom'}
-
 @patch
 def rss_feed(self:Site, page:Page):
     "RSS 2.0 feed XML for a listing `page`, or '' if the site has no `site-url`"
     if not self.settings.get('site_url'): return ''
     cfg = self.feed_cfg(page)
     items = self.listing_pages(page, sort='date desc')[:cfg['items']]
-    channel = ft('channel', ft('title', cfg['title']), ft('link', self.abs_url(page.dest)),
-                 ft('atom:link', href=self.abs_url(self.feed_dest(page)), rel='self', type='application/rss+xml'),
-                 ft('description', cfg['description']), ft('language', cfg['language']) if cfg.get('language') else None,
-                 *[self._rss_item(p, cfg['type']) for p in items])
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + to_xml(ft('rss', channel, version='2.0', **_RSS_NS), indent=False)
+    channel = _rx.channel(_rx.title(cfg['title']), _rx.link(self.abs_url(page.dest)),
+                          _atom.link(href=self.abs_url(self.feed_dest(page)), rel='self', type='application/rss+xml'),
+                          _rx.description(cfg['description']), _rx.language(cfg['language']) if cfg.get('language') else None,
+                          *(self._rss_item(p, cfg['type']) for p in items))
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + str(_rx.rss(channel, version='2.0'))
 
 # %% ../nbs/03_site.ipynb #2a82b051
 def _plain(md):
     "The text of Markdown `md`, without its formatting"
     return unescape(re.sub(r'<[^>]+>', '', str(md2doc(str(md)).frag))).strip()
-
-def _meta(attr, name, content): return f'<meta {attr}="{name}" content="{escape(str(content))}">'
 
 # Each service's settings beyond `title`, `description` and `image`, with the tag each one writes. Twitter's image size names follow Quarto.
 _SOCIAL = {'open_graph': ('property', 'og', dict(image_alt='image:alt', image_width='image:width', image_height='image:height', locale='locale')),
@@ -647,7 +629,7 @@ def meta_tags(
 ):
     "Description, Open Graph and Twitter card `<meta>` tags for `page`"
     s,desc = self.settings,page.meta.get('description')
-    res = [_meta('name', 'description', _plain(desc))] if desc else []
+    res = [Meta(name='description', content=_plain(desc))] if desc else []
     for key,(attr,pre,extra) in _SOCIAL.items():
         site,own = s.get(key),page.meta.get(key)
         if not (site or own): continue
@@ -662,7 +644,7 @@ def meta_tags(
         vals |= {tag:cfg.get(k) for k,tag in extra.items()}
         if pre=='og': vals['site_name'] = cfg.get('site_name', s.get('title'))
         else: vals['card'] = cfg.get('card_style') or ('summary_large_image' if vals['image'] else 'summary')
-        res += [_meta(attr, f'{pre}:{k}', _plain(v) if k=='description' else v) for k,v in vals.items() if v]
+        res += [Meta(**{attr: f'{pre}:{k}'}, content=_plain(v) if k=='description' else str(v)) for k,v in vals.items() if v]
     return res
 
 # %% ../nbs/03_site.ipynb #8240c21e
@@ -731,18 +713,20 @@ def build(self:Site,
         custom, full = o.page_layout=='custom', o.page_layout=='full'
         rend = doc.to_html(link=lk, **kwargs)
         md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
-        actions = f'<a class="page-markdown" href="{escape(md)}">View as Markdown</a>'
-        content = ('' if custom else doc.header(self.listing_href(pg))) + str(rend)
+        actions = [A('View as Markdown', cls='page-markdown', href=md)]
+        if pg.dest == 'index.html' and 'llms.txt' in assets:
+            actions.append(P('Agents must read ', A('llms.txt', href='llms.txt'), cls='page-llms'))
+        content = (None if custom else doc.header(self.listing_href(pg)), rend)
         # `toc_depth` counts the page title's level, as Quarto does, and the table of contents starts below it
         if 'listing' in pg.meta: side,label = self.categories_nav(pg), 'Categories'
-        else: side,label = (trim_toc(rend.toc, o.toc_depth-1) if o.toc else ''), 'On this page'
-        body = page_body(self.header(pg), self.navigation(pg), content, side, label, foot, custom, actions=actions, full=full)
-        if not self.discoverable(pg): body = body.replace('<main ', '<main data-pagefind-ignore="all" ', 1)
+        else: side,label = (trim_toc(rend.toc, o.toc_depth-1) if o.toc else None), 'On this page'
+        body = to_xml(page_body(self.header(pg), self.navigation(pg), content, side, label, foot, custom,
+                                actions=actions, full=full, discoverable=self.discoverable(pg)), indent=False)
         csss = (L(css)+L(o.css)).unique()
         jss = (L(js)+L(o.js)).unique()
         t = o.pagetitle or (f'{pg.title} - {self.settings.title}' if self.settings.get('title') else pg.title)
-        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + list(filter(None, [self.feed_link(pg)])) + list(head)
-        (out/pg.dest).mk_write(html_page(body, title=t, head=tags))
+        tags = head_tags(pg.dest, relhref, css=csss, js=jss, favicon=fav) + self.meta_tags(pg, t) + [self.feed_link(pg)] + list(head)
+        (out/pg.dest).mk_write(html_page(body, title=t, head=[to_xml(x, indent=False) if isinstance(x, FT) else x for x in tags if x is not None]))
         (out/pg.dest).with_suffix('.md').mk_write(doc.to_gfm(link=self.linker(pg, 'md', assets=assets)))
         if (feed_cfg := pg.meta.get('listing')) and feed_cfg.get('feed') and (xml := self.rss_feed(pg)):
             (out/self.feed_dest(pg)).mk_write(xml)
