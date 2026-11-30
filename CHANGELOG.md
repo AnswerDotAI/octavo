@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.7
+
+### New Features
+
+- Require docstring and frontmatter for auto-published modules; switch HTML/XML rendering to FT/E ([#30](https://github.com/AnswerDotAI/octavo/pull/30)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.6
 
 ### New Features
