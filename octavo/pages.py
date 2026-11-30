@@ -25,8 +25,8 @@ __all__ = ['CFG_FILE', 'page_nm', 'Page', 'hidden', 'source_files', 'ipynb2md', 
            'GeneratedFile']
 
 # %% ../nbs/01_pages.ipynb #6367cf64
-import re
-from contextlib import redirect_stdout
+import importlib, re
+from contextlib import contextmanager, redirect_stdout
 from fnmatch import fnmatch
 from io import StringIO
 from fastcore.utils import *
@@ -111,12 +111,30 @@ def ipynb2md(
     d = reads_ipynb(nb2str(nb), name=path.stem)
     return dlg2md(d, html1st=html1st)
 
+@contextmanager
+def _on_sys_path(path):
+    if not path:
+        yield
+        return
+    p = Path(path).expanduser().resolve()
+    d = p if p.is_dir() else p.parent
+    s, added, before = str(d), str(d) not in sys.path, set(sys.modules)
+    if added: sys.path.insert(0, s)
+    importlib.invalidate_caches()
+    try: yield
+    finally:
+        if added and s in sys.path: sys.path.remove(s)
+        for k in set(sys.modules) - before:
+            f = getattr(sys.modules.get(k), '__file__', None)
+            if f and (fp := Path(f).resolve()).is_relative_to(d) and (fp.parent == d or fp.relative_to(d).parts[0].startswith('_')):
+                sys.modules.pop(k, None)
+
 def _exec_enabled(meta, execute=True):
     ex = meta.get('execute')
     if not execute or ex is False: return False
     return not (isinstance(ex, dict) and (ex.get('enabled') is False or ex.get('eval') is False))
 
-def _exec_qmd(src:str, execute:bool=True):
+def _exec_qmd(src:str, execute:bool=True, path=None):
     fm_d, body = frontmatter(src)
     fm = src[:len(src)-len(body)]
     meta = snake_keys(fm_d)
@@ -143,14 +161,17 @@ def _exec_qmd(src:str, execute:bool=True):
                     raise RuntimeError(f"{err.get('ename', 'Error')}: {err.get('evalue', '')}")
         res = msg2md(Message(node['text'], output=outs, meta=m_meta), lang='python')
         return (res + re.search(r'[\r\n]*$', node['source'])[0]) if res else ''
-    return fm + rewrite(body, dict(code_block=_run))
+    with _on_sys_path(path):
+        try: return fm + rewrite(body, dict(code_block=_run))
+        finally:
+            if sh is not None: sh.close()
 
 def qmd2md(
     path:str,          # `.qmd` document to read and optionally execute
     execute:bool=True  # Execute `{python}` blocks unless disabled by frontmatter or directives?
 ):
     "Read a `.qmd` file, executing `{python}` blocks with directive support"
-    return _exec_qmd(Path(path).expanduser().read_text(), execute=execute)
+    return _exec_qmd(Path(path).expanduser().read_text(), execute=execute, path=path)
 
 def _read_md(path): return Path(path).expanduser().read_text()
 
@@ -164,7 +185,7 @@ def render_script(path):
     src = path.read_text(encoding='utf-8')
     fm = m[1] if path.name.endswith(('.md.py', '.qmd.py')) and (m := _re_script_fm.match(src)) else None
     buf = StringIO()
-    with redirect_stdout(buf): exec(compile(src, str(path), 'exec'), {'__file__': str(path)})
+    with redirect_stdout(buf), _on_sys_path(path): exec(compile(src, str(path), 'exec'), {'__file__': str(path)})
     return (f'---\n{fm}\n---\n\n' if fm else '') + buf.getvalue()
 
 def script_pages(
@@ -179,7 +200,7 @@ def script_pages(
         if (txt := render_script(root/rel)) is None: continue
         dest = rel.with_suffix('')
         if dest.suffix in ('.md', '.qmd'):
-            if dest.suffix == '.qmd': txt = _exec_qmd(txt, execute=execute)
+            if dest.suffix == '.qmd': txt = _exec_qmd(txt, execute=execute, path=root/rel)
             if mdproc: txt = mdproc(txt, str(rel))
             pages.append(Page(str(rel), txt, nm=page_nm(dest)))
         else: files.append(GeneratedFile(str(rel), str(dest), txt))

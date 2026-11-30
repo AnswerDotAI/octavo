@@ -94,6 +94,7 @@ d = { 'syms': { 'octavo.cli': { 'octavo.cli._nbdev_octavo': ('cli.html#_nbdev_oc
                               'octavo.pages.hidden': ('pages.html#hidden', 'octavo/pages.py'),
                               'octavo.pages.source_files': ('pages.html#source_files', 'octavo/pages.py'),
                               'octavo.pages.ipynb2md': ('pages.html#ipynb2md', 'octavo/pages.py'),
+                              'octavo.pages._on_sys_path': ('pages.html#_on_sys_path', 'octavo/pages.py'),
                               'octavo.pages._exec_enabled': ('pages.html#_exec_enabled', 'octavo/pages.py'),
                               'octavo.pages._exec_qmd': ('pages.html#_exec_qmd', 'octavo/pages.py'),
                               'octavo.pages.qmd2md': ('pages.html#qmd2md', 'octavo/pages.py'),
