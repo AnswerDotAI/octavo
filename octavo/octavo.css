@@ -33,7 +33,10 @@ body { max-width: none; margin: 0; padding: 0; background: var(--oct-bg); }
 :is(.page-layout, .page-side) > details > nav { margin-top: 0.5rem; }
 .page-layout summary { cursor: pointer; }
 .custom-layout { max-width: none; padding: 0; }
+.full-layout { max-width: none; }
 main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
+main :is(.column-body-outset, .column-page, .column-screen-inset-right) { max-width: 100%; overflow-x: auto; }
+.oct-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; margin: 1rem 0; }
 
 /* Site header */
 .site-header {
@@ -41,7 +44,8 @@ main :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 7rem; }
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
     padding: 0.55rem 1.5rem; background: var(--oct-header-bg); color: var(--oct-header-fg);
 }
-.site-header > :first-child { min-width: 0; overflow-wrap: anywhere; font-size: 1.25rem; font-weight: 600; }
+.site-header > :first-child { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow-wrap: anywhere; font-size: 1.25rem; font-weight: 600; }
+.site-header .site-logo { height: 1.75rem; width: auto; display: block; }
 .site-header a { color: inherit; text-decoration: none; }
 .site-tools { margin-left: auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .site-tools a { display: flex; padding: 0.5rem; }
@@ -184,12 +188,16 @@ main .column-margin > :last-child { margin-bottom: 0; }
         grid-template-columns: var(--oct-nav-width) minmax(0, var(--oct-content-max)) var(--oct-toc-width);
         gap: var(--oct-gap);
     }
+    .page-layout.full-layout { grid-template-columns: var(--oct-nav-width) minmax(0, 1fr) var(--oct-toc-width); }
     .page-layout:not(.custom-layout) > main { grid-column: 2; grid-row: 1; }
     .page-layout:not(.custom-layout) > .site-nav { grid-column: 1; }
     .page-layout:not(.custom-layout) > .page-side { grid-column: 3; z-index: 1; background: var(--oct-bg); }
     .page-layout:not(.custom-layout) > :is(details, aside) {
         grid-row: 1; position: sticky; top: 5rem; align-self: start;
         max-height: calc(100dvh - 6rem); overflow: auto; border-bottom: 0;
+    }
+    .page-layout:not(.custom-layout) > main :is(.column-body-outset, .column-page, .column-screen-inset-right) {
+        max-width: none; width: calc(100% + var(--oct-toc-width) + var(--oct-gap));
     }
     /* Each group of margin notes sits in the right-hand column, level with the top of the block before it; the side panel covers them as they scroll past */
     .page-layout:not(.custom-layout) > main > .margin-group { position: relative; }
