@@ -40,7 +40,7 @@ octavo = "octavo._pytest_plugin"
 version = {attr = "octavo.__version__"}
 
 [tool.setuptools.packages.find]
-include = ["octavo"]
+include = ["octavo","octavo.*"]
 
 [tool.setuptools.package-data]
 octavo = ["*.css", "*.js", "icons/*.svg"]
