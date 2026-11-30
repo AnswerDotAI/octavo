@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.6
+
+### New Features
+
+- Switch Octavo prose styling from Typrose to AnswerUI ([#29](https://github.com/AnswerDotAI/octavo/pull/29)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.5
 
 ### New Features
