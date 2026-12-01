@@ -715,7 +715,7 @@ def build(self:Site,
         md = relhref(pg.dest, str(Path(pg.dest).with_suffix('.md')))
         actions = [A('View as Markdown', cls='page-markdown', href=md)]
         if pg.dest == 'index.html' and 'llms.txt' in assets:
-            actions.append(P('Agents must read ', A('llms.txt', href='llms.txt'), cls='page-llms'))
+            actions.append(P('LLM context-optimized docs: ', A('llms.txt', href='llms.txt'), cls='page-llms'))
         content = (None if custom else doc.header(self.listing_href(pg)), rend)
         # `toc_depth` counts the page title's level, as Quarto does, and the table of contents starts below it
         if 'listing' in pg.meta: side,label = self.categories_nav(pg), 'Categories'
